@@ -714,6 +714,7 @@ function mapContractFromDB(row){
     linkAssinatura: row.link_assinatura || null,
     assinadoEm: row.assinado_em || null,
     pdfAssinadoUrl: row.pdf_assinado_url || null,
+    googleEventId: row.google_event_id || null,
   };
 }
 
@@ -905,6 +906,7 @@ async function confirmDeleteContract(){
   closeModal();
   if(id==null) return;
   pendingDeleteId = null;
+  await syncGoogleAgenda(id, 'delete');
   const { error } = await sb.from('contracts').delete().eq('id', id);
   if(error){ console.error('Erro ao excluir contrato:', error); alert('Não foi possível excluir o contrato. Verifique sua conexão e tente novamente.'); return; }
   contracts = contracts.filter(x=>x.id!==id);
@@ -1180,7 +1182,10 @@ async function saveContract(){
       if(idx>=0) contracts[idx] = atualizado; else contracts.push(atualizado);
       renderDashboard(); renderAgenda(); renderClientes();
       renderNovo();
-      document.getElementById('view-novo').insertAdjacentHTML('afterbegin', `<div class="alert ok" style="margin:0 0 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;"><span>✓ Alterações salvas para ${atualizado.cliente}.</span><button class="link-btn" style="color:var(--ok-ink); text-decoration:underline;" onclick="gerarPDF(${atualizado.id}, this)">📄 Baixar PDF do contrato</button></div>`);
+      const googleOkEdit = await syncGoogleAgenda(atualizado.id, 'upsert');
+      if(googleOkEdit && googleOkEdit.event_id){ atualizado.googleEventId = googleOkEdit.event_id; const idx2 = contracts.findIndex(x=>x.id===editingId); if(idx2>=0) contracts[idx2] = atualizado; }
+      const avisoGoogleEdit = googleOkEdit ? '' : '<div style="margin-top:6px; opacity:.9;">⚠️ Não foi possível sincronizar com o Google Agenda agora. As alterações foram salvas normalmente no sistema.</div>';
+      document.getElementById('view-novo').insertAdjacentHTML('afterbegin', `<div class="alert ok" style="margin:0 0 16px;"><div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;"><span>✓ Alterações salvas para ${atualizado.cliente}.</span><button class="link-btn" style="color:var(--ok-ink); text-decoration:underline;" onclick="gerarPDF(${atualizado.id}, this)">📄 Baixar PDF do contrato</button></div>${avisoGoogleEdit}</div>`);
       return;
     }
 
@@ -1202,9 +1207,13 @@ async function saveContract(){
     form = blankForm();
     renderDashboard(); renderAgenda(); renderClientes();
     renderNovo();
+    const googleOkNovo = await syncGoogleAgenda(novo.id, 'upsert');
+    if(googleOkNovo && googleOkNovo.event_id){ novo.googleEventId = googleOkNovo.event_id; }
+    const avisoGoogleNovo = googleOkNovo ? '' : '<div style="margin-top:8px; opacity:.9;">⚠️ Não foi possível sincronizar com o Google Agenda agora. O contrato foi salvo normalmente no sistema.</div>';
     document.getElementById('view-novo').insertAdjacentHTML('afterbegin', `<div class="alert ok" style="margin:0 0 16px;">
       <div style="margin-bottom:8px;">✓ Contrato salvo para ${nomeSalvo}. Já aparece no Dashboard, na Agenda e em Clientes — use o lápis ✎ para editar ou adicionar pagamentos.</div>
       <button class="btn" style="width:auto; margin:0; background:var(--ok-ink); color:var(--ok-bg);" onclick="gerarPDF(${novo.id}, this)">📄 Baixar PDF do contrato para enviar ao cliente</button>
+      ${avisoGoogleNovo}
     </div>`);
   }catch(err){
     console.error('Erro ao salvar contrato:', err);
@@ -1697,6 +1706,7 @@ function resumoContratoHTML(c){
       <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
         <span class="money-pill ${quitado?'paid':'due'}">${quitado ? 'Quitado' : 'Saldo ' + fmtMoeda(saldo)}</span>
         ${assinaturaBadgeHTML(c)}
+        ${c.googleEventId ? `<span class="money-pill paid">📅 Google Agenda</span>` : ''}
       </div>
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:13px 16px; margin-bottom:18px;">${campos.join('')}</div>
@@ -1783,6 +1793,26 @@ async function enviarParaAssinatura(id, btnEl){
     alert('Não foi possível enviar o contrato para assinatura. ' + (err && err.message ? err.message : 'Tente novamente.'));
   } finally {
     if(btnEl){ btnEl.disabled = false; btnEl.innerHTML = origLabel; }
+  }
+}
+
+/* ============ sincronização com o Google Agenda ============ */
+async function syncGoogleAgenda(contractId, action){
+  try{
+    const { data: sessionData } = await sb.auth.getSession();
+    const token = sessionData && sessionData.session && sessionData.session.access_token;
+    if(!token) return null;
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/sincronizar-google-agenda`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action, contract_id: contractId }),
+    });
+    const result = await resp.json().catch(()=>({}));
+    if(!resp.ok){ throw new Error(result.error || 'Falha ao sincronizar com o Google Agenda.'); }
+    return result;
+  }catch(err){
+    console.error('Erro ao sincronizar com o Google Agenda:', err);
+    return null;
   }
 }
 
