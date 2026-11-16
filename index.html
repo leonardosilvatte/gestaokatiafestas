@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kátia Festas Sistema</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Kátia Festas Sistema</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -254,10 +249,7 @@
   .login-error{ margin-top:12px; padding:9px 11px; border-radius:9px; background:var(--notice-bg); color:var(--notice-ink); border:1px solid var(--red); font-size:12.5px; font-weight:600; }
   .login-pwrow{ position:relative; }
   .login-pwtoggle{ position:absolute; right:10px; top:31px; border:none; background:none; color:var(--ink-faint); font-size:12px; font-weight:700; cursor:pointer; padding:4px; }
-</style>
-</head>
-<body>
-
+</style></head><body>
 
 <div id="portal" class="portal hidden" role="button" tabindex="0" aria-label="Entrar no sistema Kátia Festas">
   <div class="portal-inner">
@@ -1981,7 +1973,44 @@ let currentUser = null;
 
 function mostrarLogin(){
   document.getElementById('loginScreen').classList.remove('hidden');
-  document.getElementById('loginSub').textContent = 'Acesse com o seu e-mail e senha cadastrados.';
+  const subEl = document.getElementById('loginSub');
+  const emailField = document.getElementById('loginEmailField');
+  const senhaField = document.getElementById('loginSenhaField');
+  const formEl = document.getElementById('loginForm');
+  const btnEntrar = formEl ? formEl.querySelector('button[type="submit"]') : null;
+  const dentroDeIframe = (function(){ try{ return window.self !== window.top; }catch(e){ return true; } })();
+
+  if(dentroDeIframe){
+    // Esta é a janela de pré-visualização do Claude (Artifact): o navegador bloqueia a conexão
+    // com o banco de dados a partir daqui. Em vez de deixar a pessoa tentar logar e tomar erro,
+    // já mandamos direto para o site real, com um só clique.
+    if(subEl) subEl.textContent = 'Esta janela de pré-visualização do Claude não consegue se conectar ao banco de dados. Use o botão abaixo para abrir o sistema de verdade.';
+    if(emailField) emailField.style.display = 'none';
+    if(senhaField) senhaField.style.display = 'none';
+    if(btnEntrar) btnEntrar.style.display = 'none';
+    let aviso = document.getElementById('loginIframeAviso');
+    if(!aviso && formEl){
+      aviso = document.createElement('a');
+      aviso.id = 'loginIframeAviso';
+      aviso.href = 'https://gestaokatiafestas.vercel.app';
+      aviso.target = '_blank';
+      aviso.rel = 'noopener';
+      aviso.className = 'btn';
+      aviso.style.display = 'block';
+      aviso.style.textAlign = 'center';
+      aviso.style.textDecoration = 'none';
+      aviso.style.marginTop = '18px';
+      aviso.textContent = 'Abrir o sistema (gestaokatiafestas.vercel.app)';
+      formEl.appendChild(aviso);
+    }
+  } else {
+    if(subEl) subEl.textContent = 'Acesse com o seu e-mail e senha cadastrados.';
+    if(emailField) emailField.style.display = '';
+    if(senhaField) senhaField.style.display = '';
+    if(btnEntrar) btnEntrar.style.display = '';
+    const aviso = document.getElementById('loginIframeAviso');
+    if(aviso) aviso.remove();
+  }
   setTimeout(()=> document.getElementById('loginEmail')?.focus(), 50);
 }
 
@@ -2015,9 +2044,11 @@ async function tentarLogin(ev){
 
   if(error){
     const semConexao = !error.status; // erro de rede/conexão (sem resposta do servidor) em vez de credencial recusada
-    erroEl.textContent = semConexao
-      ? 'Não foi possível conectar ao banco de dados a partir desta janela do Claude. Use o link do site (gestaokatiafestas.vercel.app) para entrar.'
-      : 'E-mail ou senha incorretos.';
+    if(semConexao){
+      erroEl.innerHTML = 'Não foi possível conectar ao banco de dados a partir desta janela do Claude. <a href="https://gestaokatiafestas.vercel.app" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:600;">Abrir o sistema em gestaokatiafestas.vercel.app</a>';
+    } else {
+      erroEl.textContent = 'E-mail ou senha incorretos.';
+    }
     erroEl.hidden = false;
     if(btnEntrar){ btnEntrar.disabled = false; btnEntrar.textContent = origLabel; }
     return false;
@@ -2090,6 +2121,4 @@ renderClientes();
 /* portal de boas-vindas desativado: a primeira tela agora é direto o login */
 portalOpened = true;
 restaurarSessao();
-</script>
-</body>
-</html>
+</script></body></html>
