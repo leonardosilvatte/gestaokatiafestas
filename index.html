@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Kátia Festas Sistema</title>
+<title>Kátia Festas Sistema</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -58,7 +58,7 @@
 
   .topbar-foot{ margin-left:auto; padding:0 2px; font-size:11.5px; color:var(--ink-faint); line-height:1.5; white-space:nowrap; }
 
-  main{ flex:1; min-width:0; padding:28px 36px 60px; max-width:1480px; width:100%; margin:0 auto; }
+  main{ flex:1; min-width:0; padding:28px 36px 60px; max-width:1480px; width:100%; margin:0 auto; display:flex; flex-direction:column; }
 
   .proto-banner{ display:flex; align-items:center; gap:10px; background:var(--notice-bg); color:var(--notice-ink); border:1px solid var(--red); padding:9px 14px; border-radius:10px; font-size:12.5px; font-weight:600; margin-bottom:22px; }
 
@@ -165,7 +165,9 @@
   .search-bar input{ flex:1; min-width:180px; font-family:inherit; font-size:14px; color:var(--ink); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:9px 11px; }
 
   .view{ display:none; }
-  .view.active{ display:block; }
+  .view.active{ display:block; flex:1; }
+  #view-funil.view.active{ display:flex; flex-direction:column; min-height:0; }
+  #view-funil.view.active .page-head{ flex:none; }
 
   .modal-back{ position:fixed; inset:0; background:rgba(15,15,15,.55); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
   .modal-back.open{ display:flex; }
@@ -174,6 +176,91 @@
   .modal-head h3{ margin:0; font-size:16px; }
   .modal-head button{ border:none; background:var(--surface-2); width:28px; height:28px; border-radius:50%; cursor:pointer; color:var(--ink-soft); font-size:14px; }
   .contract-text{ padding:20px; font-size:12.5px; line-height:1.65; white-space:pre-wrap; color:var(--ink-soft); }
+
+  /* ============ funil de leads (kanban) ============ */
+  #funilBoardWrap{ flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+  .funil-zoom-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .funil-zoom-label{ font-size:12px; font-weight:700; color:var(--ink-faint); }
+  .funil-board{ display:flex; flex:1; min-height:0; gap:16px; overflow-x:auto; overflow-y:hidden; padding:4px 2px 14px; align-items:stretch; transition:gap .12s ease; }
+  .funil-col{ flex:0 0 300px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; display:flex; flex-direction:column; min-height:0; transition:background-color .12s ease, border-color .12s ease, flex-basis .12s ease; }
+  .funil-board.zoom-grande{ gap:20px; }
+  .funil-board.zoom-grande .funil-col{ flex-basis:400px; }
+  .funil-board.zoom-pequeno{ gap:10px; }
+  .funil-board.zoom-pequeno .funil-col{ flex-basis:200px; }
+  .funil-board.zoom-pequeno .funil-col-head{ font-size:11.5px; padding:10px 12px; }
+  .funil-board.zoom-pequeno .funil-card{ padding:10px 11px; }
+  .funil-board.zoom-pequeno .funil-card .nome{ font-size:13.5px; margin-bottom:4px; }
+  .funil-board.zoom-pequeno .funil-card .meta{ font-size:11.5px; }
+  .funil-col.drag-over{ background:color-mix(in srgb, var(--accent) 7%, var(--surface-2)); border-color:var(--accent); }
+  .funil-col-head{ flex:none; padding:13px 15px; font-size:13.5px; font-weight:800; text-transform:uppercase; letter-spacing:.02em; color:var(--ink); border-radius:13px 13px 0 0; display:flex; align-items:center; justify-content:space-between; }
+  .funil-col-head .count{ font-size:12px; font-weight:700; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); border-radius:100px; padding:2px 10px; }
+  .funil-col-head.tier-neutral{ background:var(--surface-2); color:var(--ink-soft); border-bottom:1px solid var(--border); }
+  .funil-col-head.tier-light{ background:var(--red-soft); color:var(--accent); }
+  .funil-col-head.tier-mid{ background:color-mix(in srgb, var(--accent) 38%, white); color:var(--accent); }
+  .funil-col-head.tier-deep{ background:color-mix(in srgb, var(--accent) 68%, white); color:#FFFFFF; }
+  .funil-col-head.tier-solid{ background:var(--accent); color:#FFFFFF; }
+  .funil-col-head.tier-dark{ background:var(--ink); color:#FFFFFF; }
+  .funil-col-head.tier-win{ background:var(--ink); color:#FFFFFF; box-shadow:inset 0 -3px 0 var(--accent); }
+  .funil-col-head.tier-lost{ background:var(--border); color:var(--ink-faint); }
+  .funil-col-body{ flex:1; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:10px; }
+  .funil-card{ background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border-strong); border-radius:11px; padding:14px 15px; cursor:grab; box-shadow:var(--shadow); transition:border-color .12s ease, box-shadow .12s ease; }
+  .funil-card:active{ cursor:grabbing; }
+  .funil-card:hover{ border-color:var(--border-strong); box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .funil-card.tier-neutral{ border-left-color:var(--ink-faint); }
+  .funil-card.tier-light{ border-left-color:color-mix(in srgb, var(--accent) 45%, white); }
+  .funil-card.tier-mid{ border-left-color:color-mix(in srgb, var(--accent) 70%, white); }
+  .funil-card.tier-deep{ border-left-color:var(--accent); }
+  .funil-card.tier-solid{ border-left-color:var(--accent); }
+  .funil-card.tier-dark{ border-left-color:var(--ink); }
+  .funil-card.tier-win{ border-left-color:var(--accent); }
+  .funil-card.tier-lost{ border-left-color:var(--border-strong); }
+  .funil-card .nome{ font-size:15.5px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+  .funil-card .meta{ font-size:13px; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .funil-card .canal-chip{ font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:100px; background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--border); }
+  .funil-col.perdido .funil-card{ opacity:.65; }
+  .funil-empty{ font-size:13px; color:var(--ink-faint); padding:14px 2px; text-align:center; }
+  .funil-quali-grid{ padding:0 18px 10px !important; }
+  .funil-quali-grid .field label{ font-size:13px; }
+  .funil-quali-grid .field input, .funil-quali-grid .field select{ font-size:14.5px; padding:10px 12px; }
+  .tarefa-atrasada-badge{ display:inline-block; font-size:10.5px; font-weight:800; color:#fff; background:var(--accent); padding:2px 8px; border-radius:100px; margin-bottom:7px; }
+  .tarefas-section{ margin:4px 18px 10px; border-top:1px solid var(--border); padding-top:14px; }
+  .tarefas-section-head{ display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.03em; margin-bottom:10px; flex-wrap:wrap; gap:6px; }
+  .tarefa-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .tarefa-row:last-child{ border-bottom:none; }
+  .tarefa-bolinha{ flex:none; width:22px; height:22px; border-radius:50%; border:2px solid var(--border-strong); background:var(--surface); color:#fff; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .tarefa-row.concluida .tarefa-bolinha{ background:var(--ink); border-color:var(--ink); }
+  .tarefa-row.atrasada .tarefa-bolinha{ border-color:var(--accent); }
+  .tarefa-info{ flex:1; min-width:0; }
+  .tarefa-titulo{ font-size:13.5px; font-weight:700; color:var(--ink); }
+  .tarefa-row.concluida .tarefa-titulo{ text-decoration:line-through; color:var(--ink-faint); }
+  .tarefa-data{ font-size:12px; color:var(--ink-soft); }
+  .tarefa-row.atrasada .tarefa-data{ color:var(--accent); font-weight:700; }
+
+  /* ---- card de detalhe do lead (layout estilo CRM) ---- */
+  .modal.modal-wide{ max-width:980px; }
+  .lead-detail-top{ padding:14px 18px 12px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }
+  .lead-card-no{ font-size:11.5px; font-weight:800; color:var(--ink-faint); letter-spacing:.04em; }
+  .lead-info-row{ font-size:12.5px; color:var(--ink-soft); display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .lead-stage-tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; -ms-overflow-style:none; cursor:default; }
+  .lead-stage-tabs::-webkit-scrollbar{ display:none; }
+  .lead-stage-tab{ flex:none; border:1.5px solid var(--border-strong); background:var(--surface-2); color:var(--ink-soft); font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:100px; cursor:pointer; white-space:nowrap; }
+  .lead-stage-tab.active.tier-neutral{ background:var(--ink-faint); color:#fff; border-color:var(--ink-faint); }
+  .lead-stage-tab.active.tier-light{ background:var(--red-soft); color:var(--accent); border-color:var(--accent); }
+  .lead-stage-tab.active.tier-mid{ background:color-mix(in srgb, var(--accent) 38%, white); color:#fff; border-color:var(--accent); }
+  .lead-stage-tab.active.tier-deep{ background:color-mix(in srgb, var(--accent) 68%, white); color:#fff; border-color:var(--accent); }
+  .lead-stage-tab.active.tier-solid{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .lead-stage-tab.active.tier-dark{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .lead-stage-tab.active.tier-win{ background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:inset 0 -3px 0 var(--accent); }
+  .lead-stage-tab.active.tier-lost{ background:var(--border-strong); color:var(--ink); border-color:var(--border-strong); }
+  .lead-detail-grid{ display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:16px; padding:16px 18px; }
+  .lead-panel{ background:var(--surface-2); border:1.5px solid var(--border-strong); border-radius:12px; padding:14px; min-width:0; }
+  .lead-panel-head{ font-size:11.5px; font-weight:800; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.03em; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+  .lead-panel .field-grid{ padding:0; grid-template-columns:1fr; gap:10px; }
+  .lead-panel .field input, .lead-panel .field select, .lead-panel .field textarea{ background:var(--surface); }
+  .lead-detail-actions{ display:flex; flex-direction:column; gap:8px; padding:0 18px 4px; }
+  @media (max-width:860px){
+    .lead-detail-grid{ grid-template-columns:1fr; }
+  }
 
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
 
@@ -188,6 +275,8 @@
     .page-head h1{ font-size:21px; }
     .stat-card .figure{ font-size:22px; }
     .field-grid{ grid-template-columns:1fr; padding:14px; }
+    .funil-quali-grid{ grid-template-columns:1fr !important; }
+    .funil-col{ flex-basis:250px; }
     [style*="grid-template-columns:1fr 1fr"]{ grid-template-columns:1fr !important; }
     .price-panel{ position:static; }
     .row-item .who{ min-width:0; }
@@ -249,7 +338,7 @@
   .login-error{ margin-top:12px; padding:9px 11px; border-radius:9px; background:var(--notice-bg); color:var(--notice-ink); border:1px solid var(--red); font-size:12.5px; font-weight:600; }
   .login-pwrow{ position:relative; }
   .login-pwtoggle{ position:absolute; right:10px; top:31px; border:none; background:none; color:var(--ink-faint); font-size:12px; font-weight:700; cursor:pointer; padding:4px; }
-</style></head><body>
+</style>
 
 <div id="portal" class="portal hidden" role="button" tabindex="0" aria-label="Entrar no sistema Kátia Festas">
   <div class="portal-inner">
@@ -285,7 +374,8 @@
   <header class="topbar">
     <div class="brand"><div class="brand-mark">K</div><div class="brand-text"><b>Kátia Festas</b><span>Sistema de gestão</span></div></div>
     <nav id="nav">
-      <button class="nav-btn active" data-view="dashboard"><span class="ic">◆</span> Dashboard</button>
+      <button class="nav-btn active" data-view="funil"><span class="ic">☷</span> Funil</button>
+      <button class="nav-btn" data-view="dashboard"><span class="ic">◆</span> Dashboard</button>
       <button class="nav-btn" data-view="novo"><span class="ic">✎</span> Novo contrato</button>
       <button class="nav-btn" data-view="agenda"><span class="ic">▦</span> Agenda</button>
       <button class="nav-btn" data-view="clientes"><span class="ic">☺</span> Clientes</button>
@@ -296,7 +386,8 @@
   </header>
 
   <main>
-    <section id="view-dashboard" class="view active"></section>
+    <section id="view-funil" class="view active"></section>
+    <section id="view-dashboard" class="view"></section>
     <section id="view-novo" class="view"></section>
     <section id="view-agenda" class="view"></section>
     <section id="view-clientes" class="view"></section>
@@ -304,7 +395,7 @@
 </div>
 
 <div class="modal-back" id="modalBack">
-  <div class="modal">
+  <div class="modal" id="modalCard">
     <div class="modal-head"><h3 id="modalTitle">Contrato</h3><button onclick="closeModal()">✕</button></div>
     <div class="contract-text" id="modalBody"></div>
   </div>
@@ -715,6 +806,7 @@ async function carregarDados(){
   const { data, error } = await sb.from('contracts').select('*, payments(*)').order('data', { ascending:true });
   if(error){ console.error('Erro ao carregar dados do Supabase:', error); alert('Não foi possível carregar os dados do banco. Verifique sua conexão e tente novamente.'); return; }
   contracts = (data||[]).map(mapContractFromDB);
+  await carregarLeadsSupabase();
 }
 
 /* ============ pricing (só para sugestão — valor final é sempre digitado à mão) ============ */
@@ -932,12 +1024,14 @@ function updateNovoDerived(){
   const dt = form.data ? diaTipoDaData(form.data) : null;
   const conflictNow = conflito(form.unidade, form.data, editingId);
   const semFds = form.unidade==='igapo' && form.igapoPacote==='economico' && dt==='fds';
+  const semCpf = !(form.cpf && form.cpf.trim());
   const suggestion = form.data ? (form.unidade==='vila' ? precoVila(form.conv,dt) : precoIgapo(form.igapoPacote, form.conv, dt)) : null;
   const approx = form.unidade==='igapo' && isIgapoApprox(form.conv);
 
   alertsEl.innerHTML = `
     ${conflictNow ? `<div class="alert err">⚠ Essa data já está reservada para ${unitLabel(form.unidade)}. Escolha outra data ou troque de unidade.</div>` : ''}
-    ${semFds ? `<div class="alert err">⚠ O pacote Econômico do Igapó só está disponível de segunda a sexta.</div>` : ''}`;
+    ${semFds ? `<div class="alert err">⚠ O pacote Econômico do Igapó só está disponível de segunda a sexta.</div>` : ''}
+    ${semCpf ? `<div class="alert err">⚠ Preencha o CPF do contratante antes de salvar o contrato.</div>` : ''}`;
 
   sugEl.innerHTML = suggestion!=null
     ? `Sugestão pela tabela (${dt==='fds'?'fim de semana':'meio de semana'}): <b>${fmtMoeda(suggestion)}</b><button type="button" class="use-suggestion" onclick="useSuggestion(${suggestion})">usar esse valor</button>${approx ? `<div class="price-warn">Estimado por interpolação — só 30 e 100 convidados estão confirmados com a Kátia para o Igapó.</div>` : ''}`
@@ -950,7 +1044,7 @@ function updateNovoDerived(){
     entradaEl.textContent = (total>0) ? `Saldo após a entrada: ${fmtMoeda(Math.max(total-entrada,0))}` : '';
   }
 
-  if(btn) btn.disabled = !(form.data && form.cliente.trim() && total>0 && !conflictNow && !semFds);
+  if(btn) btn.disabled = !(form.data && form.cliente.trim() && total>0 && !conflictNow && !semFds && !semCpf);
 }
 
 function useSuggestion(v){
@@ -1017,9 +1111,9 @@ function renderNovo(){
           <div class="field span2"><div style="height:1px;background:var(--border);margin:4px 0 8px;"></div></div>
 
           <div class="field span2"><label>Nome do cliente (contratante)</label><input type="text" value="${form.cliente}" oninput="formSet('cliente', this.value, false)"></div>
-          <div class="field"><label>CPF</label><input type="text" inputmode="numeric" placeholder="000.000.000-00" value="${form.cpf}" oninput="onCpfInput(this)"></div>
+          <div class="field"><label>CPF <span style="color:var(--accent);">*</span></label><input type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="${form.cpf}" oninput="onCpfInput(this)"></div>
           <div class="field"><label>Telefone</label><input type="text" inputmode="numeric" placeholder="(43) 99999-9999" value="${form.tel}" oninput="onTelInput(this)"></div>
-          <div class="field span2"><label>Endereço do cliente</label><input type="text" placeholder="Rua, número. Bairro." value="${form.enderecoCliente}" oninput="formSet('enderecoCliente', this.value, false)"></div>
+          <div class="field span2"><label>Endereço do cliente</label><input type="text" autocomplete="off" placeholder="Rua, número. Bairro." value="${form.enderecoCliente}" oninput="formSet('enderecoCliente', this.value, false)"></div>
 
           <div class="field span2"><div style="height:1px;background:var(--border);margin:4px 0 8px;"></div></div>
 
@@ -1151,8 +1245,12 @@ async function removePagamento(id, idx){
 }
 
 async function saveContract(){
+  if(MODO_DEMONSTRACAO){
+    alert('Isso aqui é só o modo demonstração (dentro do Claude) — ele não consegue salvar de verdade no banco de dados. Para gerar o contrato de verdade, abra o site: gestaokatiafestas.vercel.app');
+    return;
+  }
   const total = parseFloat(form.valorTotal);
-  if(!form.data || !form.cliente.trim() || !(total>0) || conflito(form.unidade, form.data, editingId)) return;
+  if(!form.data || !form.cliente.trim() || !(total>0) || !(form.cpf && form.cpf.trim()) || conflito(form.unidade, form.data, editingId)) return;
 
   const btn = document.getElementById('btnSalvar');
   const origLabel = btn ? btn.innerHTML : null;
@@ -1195,6 +1293,7 @@ async function saveContract(){
     if(errSel) throw errSel;
     const novo = mapContractFromDB(completo);
     contracts.push(novo);
+    if(pendingLeadConversionId!=null){ await finalizarConversaoLead(pendingLeadConversionId, novo.id); pendingLeadConversionId = null; }
     const nomeSalvo = form.cliente;
     form = blankForm();
     renderDashboard(); renderAgenda(); renderClientes();
@@ -1652,7 +1751,11 @@ function verContratoExistente(id){
   document.getElementById('modalBody').textContent = contratoTexto(c);
   document.getElementById('modalBack').classList.add('open');
 }
-function closeModal(){ document.getElementById('modalBack').classList.remove('open'); }
+function closeModal(){ document.getElementById('modalBack').classList.remove('open'); setModalWide(false); }
+function setModalWide(wide){
+  const el = document.getElementById('modalCard');
+  if(el) el.classList.toggle('modal-wide', !!wide);
+}
 
 function formaPagamentoLabel(fp){
   return fp==='pix' ? 'PIX' : fp==='cartao_credito' ? 'Cartão de crédito' : fp==='dinheiro' ? 'Dinheiro' : '—';
@@ -1937,6 +2040,826 @@ function renderClientes(){
 function setClientQuery(v){ clientQuery=v; renderClientes(); }
 function setClientFilter(v){ clientFilter=v; renderClientes(); }
 
+/* ============ FUNIL DE LEADS (protótipo — por enquanto só neste navegador, ainda não está no Supabase) ============ */
+const FUNIL_STAGES = [
+  {id:'novo', label:'Novo lead', tier:'neutral'},
+  {id:'tentativa1', label:'1ª tentativa', tier:'light'},
+  {id:'tentativa2', label:'2ª tentativa', tier:'mid'},
+  {id:'tentativa3', label:'3ª tentativa', tier:'deep'},
+  {id:'retirada', label:'Retirada', tier:'solid'},
+  {id:'qualificacao', label:'Qualificação', tier:'dark'},
+  {id:'visita', label:'Visita agendada', tier:'dark'},
+  {id:'proposta', label:'Proposta enviada', tier:'dark'},
+  {id:'negociacao', label:'Negociação', tier:'solid'},
+  {id:'contrato_enviado', label:'Contrato enviado', tier:'dark'},
+  {id:'contrato', label:'Contrato assinado', tier:'solid'},
+  {id:'festa_fechada', label:'Festa fechada', tier:'win'},
+  {id:'perdido', label:'Perdido', tier:'lost'},
+];
+const FUNIL_TIER_BY_ID = Object.fromEntries(FUNIL_STAGES.map(s=>[s.id, s.tier]));
+const CANAL_LEAD_LABELS = { instagram:'Instagram', facebook:'Facebook', whatsapp:'WhatsApp', indicacao:'Indicação', site:'Site', outro:'Outro' };
+const MOTIVOS_PERDA = ['Não respondeu', 'Achou caro', 'Fechou com concorrente', 'Mudou a data / desistiu', 'Fora da nossa agenda', 'Outro'];
+const FUNIL_SEQ = ['novo','tentativa1','tentativa2','tentativa3','retirada','qualificacao','visita','proposta','negociacao','contrato_enviado','contrato','festa_fechada'];
+
+let leads = [];
+let pendingLeadConversionId = null;
+
+function carregarLeadsLocal(){
+  try{ leads = JSON.parse(localStorage.getItem('katiafestas_leads_preview')||'[]'); }catch(e){ leads = []; }
+}
+function salvarLeadsLocal(){
+  try{ localStorage.setItem('katiafestas_leads_preview', JSON.stringify(leads)); }catch(e){}
+}
+carregarLeadsLocal();
+
+/* ---- leads no Supabase (tabelas leads + lead_tasks) ---- */
+function mapTarefaFromDB(t){
+  return { id:t.id, titulo:t.titulo, dataHora:t.data_hora, concluida:t.concluida, concluidaEm:t.concluida_em, criadaEm:t.criada_em, automatica:t.automatica };
+}
+function mapLeadFromDB(row, tarefas){
+  return {
+    id: row.id,
+    nome: row.nome,
+    telefone: row.telefone,
+    canalOrigem: row.canal_origem,
+    observacoes: row.observacoes,
+    etapa: row.etapa,
+    etapaAnterior: row.etapa_anterior,
+    motivoPerda: row.motivo_perda,
+    contractId: row.contract_id,
+    visitaData: row.visita_data || '',
+    quali: {
+      unidade: row.unidade,
+      conv: row.conv,
+      data: row.data || '',
+      horaIni: row.hora_ini || '',
+      horaFim: row.hora_fim || '',
+      cliente: row.cliente || '',
+      cpf: row.cpf || '',
+      tel: row.tel || '',
+      enderecoCliente: row.endereco_cliente || '',
+      aniversariante: row.aniversariante || '',
+      idade: (row.idade!=null) ? row.idade : '',
+      tema: row.tema || '',
+      valorTotal: (row.valor_total!=null) ? row.valor_total : '',
+      formaPagamento: row.forma_pagamento || 'pix',
+      obs: row.obs || '',
+    },
+    tarefas: (tarefas||[]).map(mapTarefaFromDB),
+    criadoEm: row.criado_em,
+  };
+}
+async function carregarLeadsSupabase(){
+  const [{ data: leadsData, error: errLeads }, { data: tarefasData, error: errTarefas }] = await Promise.all([
+    sb.from('leads').select('*').order('criado_em', { ascending:true }),
+    sb.from('lead_tasks').select('*'),
+  ]);
+  if(errLeads){ console.error('Erro ao carregar leads do Supabase:', errLeads); leads = []; return; }
+  if(errTarefas) console.error('Erro ao carregar tarefas dos leads:', errTarefas);
+  const tarefasPorLead = {};
+  (tarefasData||[]).forEach(t=>{ (tarefasPorLead[t.lead_id] = tarefasPorLead[t.lead_id]||[]).push(t); });
+  leads = (leadsData||[]).map(row => mapLeadFromDB(row, tarefasPorLead[row.id]||[]));
+}
+
+/* fila de autosave com debounce para os campos de qualificação (evita 1 request por tecla digitada) */
+const QUALI_KEY_TO_COLUMN = {
+  unidade:'unidade', conv:'conv', data:'data', horaIni:'hora_ini', horaFim:'hora_fim',
+  cliente:'cliente', cpf:'cpf', tel:'tel', enderecoCliente:'endereco_cliente',
+  aniversariante:'aniversariante', idade:'idade', tema:'tema', valorTotal:'valor_total',
+  formaPagamento:'forma_pagamento', obs:'obs',
+};
+const _leadPendingPatch = {};
+function queueLeadPatch(id, patchCols){
+  let entry = _leadPendingPatch[id];
+  if(!entry){ entry = { patch:{}, timer:null }; _leadPendingPatch[id] = entry; }
+  Object.assign(entry.patch, patchCols);
+  if(entry.timer) clearTimeout(entry.timer);
+  entry.timer = setTimeout(async ()=>{
+    const patch = entry.patch;
+    delete _leadPendingPatch[id];
+    try{
+      const { error } = await sb.from('leads').update(patch).eq('id', id);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao salvar lead:', e); }
+  }, 700);
+}
+
+function blankLeadQuali(nome, tel){
+  return { unidade:'vila', conv:50, data:'', horaIni:'14:00', horaFim:'18:00', cliente:nome||'', cpf:'', tel:tel||'', enderecoCliente:'', aniversariante:'', idade:'', tema:'', valorTotal:'', formaPagamento:'pix', obs:'' };
+}
+
+function leadById(id){ return leads.find(l=>l.id===id); }
+function leadsPorEtapa(etapa){ return leads.filter(l=>l.etapa===etapa); }
+
+function diasDesdeLead(iso){
+  if(!iso) return '';
+  const dias = Math.floor((Date.now() - new Date(iso).getTime())/86400000);
+  return dias<=0 ? 'hoje' : dias===1 ? 'há 1 dia' : `há ${dias} dias`;
+}
+function formatarDataEntrada(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '—';
+  const pad = n => String(n).padStart(2,'0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+
+/* ---- tarefas do lead (lembretes automáticos + manuais) ---- */
+const TAREFA_AUTO_POR_ETAPA = {
+  novo:        { titulo:'Primeiro contato', minutos:15 },
+  tentativa1:  { titulo:'Novo contato',     minutos:1440 },
+  tentativa2:  { titulo:'Novo contato',     minutos:1440 },
+  tentativa3:  { titulo:'Novo contato',     minutos:1440 },
+  retirada:    { titulo:'Mensagem de retirada', minutos:1440 },
+};
+function gerarIdTarefa(){
+  return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+}
+function formatDatetimeLocal(d){
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function formatarDataHoraExibicao(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '—';
+  const mesmoDia = d.toDateString()===new Date().toDateString();
+  const horaStr = d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  return mesmoDia ? `hoje, ${horaStr}` : `${d.toLocaleDateString('pt-BR')} ${horaStr}`;
+}
+function tarefaEstaAtrasada(t){ return !t.concluida && new Date(t.dataHora).getTime() < Date.now(); }
+function tarefasPendentes(l){ return (l.tarefas||[]).filter(t=>!t.concluida).sort((a,b)=> new Date(a.dataHora)-new Date(b.dataHora)); }
+function leadTemTarefaAtrasada(l){ return (l.tarefas||[]).some(tarefaEstaAtrasada); }
+function contarTarefasAtrasadas(){
+  return leads.filter(l=> l.etapa!=='perdido' && l.etapa!=='festa_fechada')
+    .reduce((acc,l)=> acc + (l.tarefas||[]).filter(tarefaEstaAtrasada).length, 0);
+}
+async function criarTarefaAutomaticaPorEtapa(l, etapa){
+  const cfg = TAREFA_AUTO_POR_ETAPA[etapa];
+  if(!cfg) return;
+  if(!l.tarefas) l.tarefas = [];
+  const dataHora = formatDatetimeLocal(new Date(Date.now() + cfg.minutos*60000));
+  if(MODO_DEMONSTRACAO){
+    l.tarefas.push({ id:gerarIdTarefa(), titulo:cfg.titulo, dataHora, concluida:false, concluidaEm:null, criadaEm:new Date().toISOString(), automatica:true });
+    salvarLeadsLocal();
+    return;
+  }
+  try{
+    const { data, error } = await sb.from('lead_tasks').insert({ lead_id:l.id, titulo:cfg.titulo, data_hora:dataHora, concluida:false, automatica:true }).select().single();
+    if(error) throw error;
+    l.tarefas.push(mapTarefaFromDB(data));
+  }catch(e){ console.error('Erro ao criar tarefa automática:', e); }
+}
+async function concluirTarefa(leadId, tarefaId){
+  const l = leadById(leadId); const t = l && (l.tarefas||[]).find(x=>x.id===tarefaId); if(!t) return;
+  t.concluida = true; t.concluidaEm = new Date().toISOString();
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('lead_tasks').update({ concluida:true, concluida_em:t.concluidaEm }).eq('id', tarefaId);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao concluir tarefa:', e); }
+  }
+  abrirLead(leadId); renderFunilBoard(); atualizarBannerTarefasAtrasadas();
+}
+async function reabrirTarefa(leadId, tarefaId){
+  const l = leadById(leadId); const t = l && (l.tarefas||[]).find(x=>x.id===tarefaId); if(!t) return;
+  t.concluida = false; t.concluidaEm = null;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('lead_tasks').update({ concluida:false, concluida_em:null }).eq('id', tarefaId);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao reabrir tarefa:', e); }
+  }
+  abrirLead(leadId); renderFunilBoard(); atualizarBannerTarefasAtrasadas();
+}
+function editarTarefa(leadId, tarefaId){
+  const l = leadById(leadId); const t = l && (l.tarefas||[]).find(x=>x.id===tarefaId); if(!t) return;
+  setModalWide(false);
+  document.getElementById('modalTitle').textContent = 'Editar tarefa';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field-grid">
+      <div class="field span2"><label>Nome da tarefa</label><input id="editTarefaTitulo" type="text" value="${(t.titulo||'').replace(/"/g,'&quot;')}"></div>
+      <div class="field span2"><label>Data e horário</label><input id="editTarefaDataHora" type="datetime-local" value="${t.dataHora||''}" onclick="try{ this.showPicker && this.showPicker(); }catch(e){}"></div>
+    </div>
+    <div style="display:flex; gap:10px; padding:0 18px 18px;">
+      <button class="btn ghost" style="margin-top:0;" onclick="abrirLead(${leadId})">Cancelar</button>
+      <button class="btn" style="margin-top:0;" onclick="salvarEdicaoTarefa(${leadId}, '${tarefaId}')">Salvar</button>
+    </div>`;
+}
+async function salvarEdicaoTarefa(leadId, tarefaId){
+  const l = leadById(leadId); const t = l && (l.tarefas||[]).find(x=>x.id===tarefaId); if(!t) return;
+  const titulo = document.getElementById('editTarefaTitulo').value.trim();
+  const dataHora = document.getElementById('editTarefaDataHora').value;
+  if(!titulo || !dataHora){ alert('Preencha o nome e a data/horário da tarefa.'); return; }
+  t.titulo = titulo; t.dataHora = dataHora;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('lead_tasks').update({ titulo, data_hora:dataHora }).eq('id', tarefaId);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao salvar tarefa:', e); alert('Não foi possível salvar a tarefa. Tente novamente.'); return; }
+  }
+  abrirLead(leadId); renderFunilBoard(); atualizarBannerTarefasAtrasadas();
+}
+function abrirNovaTarefaForm(leadId){
+  setModalWide(false);
+  document.getElementById('modalTitle').textContent = 'Nova tarefa';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field-grid">
+      <div class="field span2"><label>Nome da tarefa</label><input id="novaTarefaTitulo" type="text" placeholder="Ex: Ligar pra confirmar horário"></div>
+      <div class="field span2"><label>Data e horário</label><input id="novaTarefaDataHora" type="datetime-local" value="${formatDatetimeLocal(new Date(Date.now()+60*60000))}" onclick="try{ this.showPicker && this.showPicker(); }catch(e){}"></div>
+    </div>
+    <div style="display:flex; gap:10px; padding:0 18px 18px;">
+      <button class="btn ghost" style="margin-top:0;" onclick="abrirLead(${leadId})">Cancelar</button>
+      <button class="btn" style="margin-top:0;" onclick="salvarNovaTarefa(${leadId})">Criar tarefa</button>
+    </div>`;
+  setTimeout(()=> document.getElementById('novaTarefaTitulo')?.focus(), 50);
+}
+async function salvarNovaTarefa(leadId){
+  const l = leadById(leadId); if(!l) return;
+  const titulo = document.getElementById('novaTarefaTitulo').value.trim();
+  const dataHora = document.getElementById('novaTarefaDataHora').value;
+  if(!titulo || !dataHora){ alert('Preencha o nome e a data/horário da tarefa.'); return; }
+  if(!l.tarefas) l.tarefas = [];
+  if(MODO_DEMONSTRACAO){
+    l.tarefas.push({ id:gerarIdTarefa(), titulo, dataHora, concluida:false, concluidaEm:null, criadaEm:new Date().toISOString(), automatica:false });
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { data, error } = await sb.from('lead_tasks').insert({ lead_id:leadId, titulo, data_hora:dataHora, concluida:false, automatica:false }).select().single();
+      if(error) throw error;
+      l.tarefas.push(mapTarefaFromDB(data));
+    }catch(e){ console.error('Erro ao criar tarefa:', e); alert('Não foi possível criar a tarefa. Tente novamente.'); return; }
+  }
+  abrirLead(leadId); renderFunilBoard(); atualizarBannerTarefasAtrasadas();
+}
+function abrirHistoricoTarefas(leadId){
+  const l = leadById(leadId); if(!l) return;
+  setModalWide(false);
+  const todas = (l.tarefas||[]).slice().sort((a,b)=> new Date(b.dataHora)-new Date(a.dataHora));
+  document.getElementById('modalTitle').textContent = 'Histórico de tarefas';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="padding:0 18px 4px;"><button class="link-btn" onclick="abrirLead(${leadId})">← Voltar</button></div>
+    <div style="padding:6px 18px 18px;">
+      ${todas.length ? todas.map(t=>tarefaRowHTML(l,t)).join('') : '<div class="funil-empty">Nenhuma tarefa registrada ainda.</div>'}
+    </div>`;
+}
+function tarefaRowHTML(l, t){
+  const atrasada = tarefaEstaAtrasada(t);
+  const statusTxt = t.concluida
+    ? `Concluída em ${formatarDataHoraExibicao(t.concluidaEm)}`
+    : (atrasada ? `⚠ Atrasada — era ${formatarDataHoraExibicao(t.dataHora)}` : `Prevista para ${formatarDataHoraExibicao(t.dataHora)}`);
+  return `<div class="tarefa-row${t.concluida?' concluida':''}${atrasada?' atrasada':''}">
+    <button class="tarefa-bolinha" onclick="${t.concluida ? `reabrirTarefa(${l.id}, '${t.id}')` : `concluirTarefa(${l.id}, '${t.id}')`}" title="${t.concluida?'Reabrir tarefa':'Marcar como concluída'}">${t.concluida?'✓':''}</button>
+    <div class="tarefa-info">
+      <div class="tarefa-titulo">${t.titulo}</div>
+      <div class="tarefa-data">${statusTxt}</div>
+    </div>
+    <button class="link-btn" style="font-size:11.5px; flex:none;" onclick="editarTarefa(${l.id}, '${t.id}')">Editar</button>
+  </div>`;
+}
+function tarefasSectionHTML(l){
+  const pendentes = tarefasPendentes(l);
+  const concluidasCount = (l.tarefas||[]).filter(t=>t.concluida).length;
+  return `<div class="lead-panel">
+    <div class="lead-panel-head">
+      <span>Próximos passos</span>
+      <span style="display:flex; gap:14px;">
+        <button class="link-btn" onclick="abrirNovaTarefaForm(${l.id})">+ Tarefa</button>
+        <button class="link-btn" onclick="abrirHistoricoTarefas(${l.id})">Histórico (${(l.tarefas||[]).length})</button>
+      </span>
+    </div>
+    ${pendentes.length ? pendentes.map(t=>tarefaRowHTML(l,t)).join('') : `<div class="funil-empty" style="padding:6px 0 2px; text-align:left;">Nenhuma tarefa pendente${concluidasCount?` · ${concluidasCount} concluída${concluidasCount>1?'s':''}`:''}.</div>`}
+  </div>`;
+}
+function atualizarBannerTarefasAtrasadas(){
+  const el = document.getElementById('tarefasAtrasadasBanner');
+  if(!el) return;
+  const n = contarTarefasAtrasadas();
+  if(n>0){
+    el.style.display = '';
+    el.textContent = `⚠ Você tem ${n} tarefa${n>1?'s':''} atrasada${n>1?'s':''}. Abra os leads marcados com "Tarefa atrasada" pra regularizar.`;
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+/* ---- criação manual de lead ---- */
+function criarLeadManual(){
+  setModalWide(false);
+  document.getElementById('modalTitle').textContent = 'Criar cliente (novo lead)';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field-grid">
+      <div class="field span2"><label>Nome</label><input id="novoLeadNome" type="text" placeholder="Nome do cliente"></div>
+      <div class="field"><label>Telefone</label><input id="novoLeadTel" type="text" inputmode="numeric" placeholder="(43) 99999-9999" oninput="this.value = maskTelefone(this.value)"></div>
+      <div class="field">
+        <label>Canal de origem</label>
+        <select id="novoLeadCanal">
+          ${Object.entries(CANAL_LEAD_LABELS).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field span2"><label>Observações (opcional)</label><input id="novoLeadObs" type="text" placeholder="Ex: indicação de fulana, perguntou sobre pacote tal..."></div>
+    </div>
+    <div style="display:flex; gap:10px; padding:0 18px 18px;">
+      <button class="btn ghost" style="margin-top:0;" onclick="closeModal()">Cancelar</button>
+      <button class="btn" style="margin-top:0;" onclick="confirmarCriarLeadManual()">Criar lead</button>
+    </div>`;
+  document.getElementById('modalBack').classList.add('open');
+  setTimeout(()=> document.getElementById('novoLeadNome')?.focus(), 50);
+}
+async function confirmarCriarLeadManual(){
+  const nome = document.getElementById('novoLeadNome').value.trim();
+  const tel = document.getElementById('novoLeadTel').value.trim();
+  const canal = document.getElementById('novoLeadCanal').value;
+  const obs = document.getElementById('novoLeadObs').value.trim();
+  if(!nome){ alert('Preencha o nome do cliente.'); return; }
+  const quali = blankLeadQuali(nome, tel);
+  let novoLead;
+  if(MODO_DEMONSTRACAO){
+    const id = (leads.reduce((m,l)=>Math.max(m,l.id||0),0)) + 1;
+    novoLead = {
+      id, nome, telefone:tel, canalOrigem:canal, observacoes:obs,
+      etapa:'novo', motivoPerda:null, contractId:null, visitaData:'',
+      quali,
+      tarefas: [],
+      criadoEm: new Date().toISOString(),
+    };
+    leads.push(novoLead);
+  } else {
+    const payload = {
+      nome, telefone:tel, canal_origem:canal, observacoes:obs, etapa:'novo',
+      unidade:quali.unidade, conv:quali.conv, hora_ini:quali.horaIni, hora_fim:quali.horaFim,
+      cliente:quali.cliente, tel:quali.tel, forma_pagamento:quali.formaPagamento,
+    };
+    try{
+      const { data, error } = await sb.from('leads').insert(payload).select().single();
+      if(error) throw error;
+      novoLead = mapLeadFromDB(data, []);
+      leads.push(novoLead);
+    }catch(e){
+      console.error('Erro ao criar lead:', e);
+      alert('Não foi possível criar o lead. Tente novamente.');
+      return;
+    }
+  }
+  await criarTarefaAutomaticaPorEtapa(novoLead, 'novo');
+  closeModal();
+  renderFunil();
+}
+
+/* ---- quadro (kanban) ---- */
+function cardFunilHTML(l){
+  const canal = CANAL_LEAD_LABELS[l.canalOrigem] || l.canalOrigem || '—';
+  const nomeExibido = (l.quali && l.quali.cliente) ? l.quali.cliente : l.nome;
+  const infoExtra = l.etapa==='perdido' ? (l.motivoPerda || '') : (l.quali && l.quali.tema ? l.quali.tema : '');
+  const tier = FUNIL_TIER_BY_ID[l.etapa] || 'neutral';
+  const tel = l.quali && l.quali.tel ? l.quali.tel : l.telefone;
+  const temAtrasada = leadTemTarefaAtrasada(l);
+  return `<div class="funil-card tier-${tier}" draggable="true" ondragstart="onDragStartCard(event, ${l.id})" onclick="abrirLead(${l.id})">
+    ${temAtrasada ? `<div class="tarefa-atrasada-badge">⏰ Tarefa atrasada</div>` : ''}
+    <div class="nome">${nomeExibido}</div>
+    <div class="meta"><span class="canal-chip">${canal}</span>${infoExtra ? `<span>${infoExtra}</span>` : ''}</div>
+    ${tel ? `<div class="meta" style="margin-top:4px;">📞 ${tel}</div>` : ''}
+    <div class="meta" style="margin-top:4px; color:var(--ink-faint);">${diasDesdeLead(l.criadoEm)}</div>
+  </div>`;
+}
+let funilZoom = (function(){ try{ return localStorage.getItem('katiafestas_funil_zoom') || 'medio'; }catch(e){ return 'medio'; } })();
+function setFunilZoom(z){
+  funilZoom = z;
+  try{ localStorage.setItem('katiafestas_funil_zoom', z); }catch(e){}
+  renderFunilBoard();
+  atualizarZoomBotoes();
+}
+function atualizarZoomBotoes(){
+  document.querySelectorAll('.funil-zoom-btn').forEach(b=> b.classList.toggle('on', b.dataset.zoom===funilZoom));
+}
+function zoomControlsHTML(){
+  const opts = [['pequeno','🔍− Menor'],['medio','Médio'],['grande','🔍+ Maior']];
+  return `<div class="funil-zoom-row">
+    <span class="funil-zoom-label">Zoom:</span>
+    <div class="filter-pick">
+      ${opts.map(([id,label])=>`<button type="button" class="funil-zoom-btn${funilZoom===id?' on':''}" data-zoom="${id}" onclick="setFunilZoom('${id}')">${label}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function renderFunil(){
+  const atrasadas = contarTarefasAtrasadas();
+  document.getElementById('view-funil').innerHTML = `
+    <div class="page-head">
+      <div><h1>Funil de leads</h1><p>${MODO_DEMONSTRACAO ? 'Modo demonstração — os leads abaixo ficam salvos só neste navegador.' : 'Gerencie seus leads do primeiro contato até o contrato fechado.'}</p></div>
+      <button class="nav-btn" style="background:var(--surface-2)" onclick="criarLeadManual()">+ Criar cliente</button>
+    </div>
+    <div id="tarefasAtrasadasBanner" class="proto-banner" style="${atrasadas>0?'':'display:none;'}">${atrasadas>0?`⚠ Você tem ${atrasadas} tarefa${atrasadas>1?'s':''} atrasada${atrasadas>1?'s':''}. Abra os leads marcados com "Tarefa atrasada" pra regularizar.`:''}</div>
+    ${zoomControlsHTML()}
+    <div id="funilBoardWrap"></div>`;
+  renderFunilBoard();
+}
+function renderFunilBoard(){
+  const wrap = document.getElementById('funilBoardWrap');
+  if(!wrap) return;
+  const prevBoard = wrap.querySelector('.funil-board');
+  const prevScrollLeft = prevBoard ? prevBoard.scrollLeft : 0;
+  wrap.innerHTML = `<div class="funil-board zoom-${funilZoom}">
+      ${FUNIL_STAGES.map(st=>{
+        const itens = leadsPorEtapa(st.id);
+        return `<div class="funil-col${st.id==='perdido'?' perdido':''}">
+          <div class="funil-col-head tier-${st.tier}"><span>${st.id==='festa_fechada'?'✓ ':''}${st.label}</span><span class="count">${itens.length}</span></div>
+          <div class="funil-col-body" ondragover="onDragOverCol(event)" ondragenter="onDragEnterCol(event)" ondragleave="onDragLeaveCol(event)" ondrop="onDropCol(event, '${st.id}')">${itens.length ? itens.map(cardFunilHTML).join('') : '<div class="funil-empty">Vazio</div>'}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  const newBoard = wrap.querySelector('.funil-board');
+  if(newBoard) newBoard.scrollLeft = prevScrollLeft;
+}
+
+/* ---- arrastar e soltar entre colunas ---- */
+function onDragStartCard(ev, id){
+  ev.dataTransfer.setData('text/plain', String(id));
+  ev.dataTransfer.effectAllowed = 'move';
+}
+function onDragOverCol(ev){ ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; }
+function onDragEnterCol(ev){ ev.currentTarget.classList.add('drag-over'); }
+function onDragLeaveCol(ev){ ev.currentTarget.classList.remove('drag-over'); }
+async function onDropCol(ev, etapaDestino){
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drag-over');
+  const id = Number(ev.dataTransfer.getData('text/plain'));
+  const l = leadById(id); if(!l) return;
+  if(l.etapa === etapaDestino) return;
+  if(etapaDestino==='perdido'){ abrirLead(id); iniciarMarcarPerdido(id); return; }
+  if(etapaDestino==='contrato_enviado'){ iniciarConversaoContrato(id); return; }
+  l.etapa = etapaDestino;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('leads').update({ etapa: etapaDestino }).eq('id', id);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao mover lead:', e); alert('Não foi possível mover o lead. Tente novamente.'); }
+  }
+  await criarTarefaAutomaticaPorEtapa(l, etapaDestino);
+  renderFunilBoard();
+  atualizarBannerTarefasAtrasadas();
+}
+
+/* ---- transições de etapa ---- */
+async function moverLead(id, novaEtapa){
+  const l = leadById(id); if(!l) return;
+  if(l.etapa === novaEtapa) return;
+  if(novaEtapa==='perdido'){ abrirLead(id); iniciarMarcarPerdido(id); return; }
+  if(novaEtapa==='contrato_enviado'){ iniciarConversaoContrato(id); return; }
+  l.etapa = novaEtapa;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('leads').update({ etapa: novaEtapa }).eq('id', id);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao mover lead:', e); alert('Não foi possível mover o lead. Tente novamente.'); }
+  }
+  await criarTarefaAutomaticaPorEtapa(l, novaEtapa);
+  renderFunilBoard();
+  atualizarBannerTarefasAtrasadas();
+  abrirLead(id);
+}
+async function voltarEtapa(id){
+  const l = leadById(id); if(!l) return;
+  if(l.etapa==='perdido'){
+    l.etapa = l.etapaAnterior || 'novo';
+    l.motivoPerda = null;
+  } else {
+    const idx = FUNIL_SEQ.indexOf(l.etapa);
+    if(idx>0) l.etapa = FUNIL_SEQ[idx-1];
+  }
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('leads').update({ etapa: l.etapa, motivo_perda: l.motivoPerda }).eq('id', id);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao voltar etapa do lead:', e); alert('Não foi possível voltar a etapa do lead. Tente novamente.'); }
+  }
+  await criarTarefaAutomaticaPorEtapa(l, l.etapa);
+  renderFunilBoard();
+  atualizarBannerTarefasAtrasadas();
+  abrirLead(id);
+}
+function iniciarMarcarPerdido(id){
+  const l = leadById(id); if(!l) return;
+  setModalWide(false);
+  document.getElementById('modalBody').innerHTML = `
+    <p style="margin:0 0 14px; color:var(--ink);">Por que esse lead está sendo perdido?</p>
+    <div class="field" style="margin-bottom:16px; padding:0 18px;">
+      <select id="motivoPerdaSelect">
+        ${MOTIVOS_PERDA.map(m=>`<option value="${m}">${m}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex; gap:10px; padding:0 18px 18px;">
+      <button class="btn ghost" style="margin-top:0;" onclick="abrirLead(${id})">Cancelar</button>
+      <button class="btn" style="margin-top:0; background:var(--danger); color:var(--danger-ink);" onclick="confirmarPerda(${id})">Marcar como perdido</button>
+    </div>`;
+}
+async function confirmarPerda(id){
+  const l = leadById(id); if(!l) return;
+  const motivo = document.getElementById('motivoPerdaSelect').value;
+  const etapaAnterior = l.etapa;
+  l.etapaAnterior = etapaAnterior;
+  l.etapa = 'perdido';
+  l.motivoPerda = motivo;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+  } else {
+    try{
+      const { error } = await sb.from('leads').update({ etapa:'perdido', motivo_perda:motivo, etapa_anterior:etapaAnterior }).eq('id', id);
+      if(error) throw error;
+    }catch(e){ console.error('Erro ao marcar lead como perdido:', e); alert('Não foi possível marcar o lead como perdido. Tente novamente.'); }
+  }
+  renderFunilBoard();
+  closeModal();
+}
+
+/* ---- formulário de qualificação ---- */
+function leadQualiSet(id, key, val){
+  const l = leadById(id); if(!l) return;
+  l.quali[key] = val;
+  if(MODO_DEMONSTRACAO){ salvarLeadsLocal(); return; }
+  const col = QUALI_KEY_TO_COLUMN[key];
+  if(!col) return;
+  let dbVal = val;
+  if(key==='idade' || key==='conv') dbVal = (val!==''&&val!=null) ? parseInt(val,10) : null;
+  else if(key==='valorTotal') dbVal = (val!==''&&val!=null) ? parseFloat(val) : null;
+  else if(dbVal==='') dbVal = null;
+  queueLeadPatch(id, { [col]: dbVal });
+}
+function leadVisitaSet(id, val){
+  const l=leadById(id); if(!l) return;
+  l.visitaData = val;
+  if(MODO_DEMONSTRACAO){ salvarLeadsLocal(); return; }
+  queueLeadPatch(id, { visita_data: val||null });
+}
+function leadObservacoesSet(id, val){
+  const l=leadById(id); if(!l) return;
+  l.observacoes = val;
+  if(MODO_DEMONSTRACAO){ salvarLeadsLocal(); return; }
+  queueLeadPatch(id, { observacoes: val||null });
+}
+function onLeadMoneyInput(el, id, key){
+  const digits = (el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'')) || '0';
+  const num = parseInt(digits,10)/100;
+  el.value = 'R$ ' + num.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  el.setSelectionRange(el.value.length, el.value.length);
+  leadQualiSet(id, key, num);
+}
+function onLeadCpfInput(el, id){ el.value = maskCPF(el.value); el.setSelectionRange(el.value.length, el.value.length); leadQualiSet(id,'cpf', el.value); }
+function onLeadTelInput(el, id){ el.value = maskTelefone(el.value); el.setSelectionRange(el.value.length, el.value.length); leadQualiSet(id,'tel', el.value); }
+
+/* ---- painel "Cliente": só nome completo + telefone ---- */
+function painelClienteHTML(l){
+  const q = l.quali;
+  const obsEscapada = (l.observacoes||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `<div class="lead-panel">
+    <div class="lead-panel-head"><span>Cliente</span></div>
+    <div class="field-grid">
+      <div class="field"><label>Nome completo</label><input type="text" value="${q.cliente||''}" oninput="leadQualiSet(${l.id}, 'cliente', this.value)"></div>
+      <div class="field"><label>Telefone</label><input type="text" inputmode="numeric" value="${q.tel||''}" oninput="onLeadTelInput(this, ${l.id})"></div>
+      <div class="field"><label>Observações</label><textarea placeholder="Alguma informação relevante sobre o cliente..." oninput="leadObservacoesSet(${l.id}, this.value)">${obsEscapada}</textarea></div>
+    </div>
+  </div>`;
+}
+/* ---- painel "Negócio" leve — Qualificação/Visita (opts.visita adiciona o campo de data/hora da visita) ---- */
+function painelNegocioSimplesHTML(l, opts){
+  opts = opts || {};
+  const q = l.quali;
+  return `<div class="lead-panel">
+    <div class="lead-panel-head"><span>Negócio</span></div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Unidade desejada</label>
+        <div class="unit-pick">
+          <label><input type="radio" name="leadUnidade${l.id}" ${q.unidade==='vila'?'checked':''} onchange="leadQualiSet(${l.id}, 'unidade', 'vila')"><span>🏠 Vila Romana</span></label>
+          <label><input type="radio" name="leadUnidade${l.id}" ${q.unidade==='igapo'?'checked':''} onchange="leadQualiSet(${l.id}, 'unidade', 'igapo')"><span>🏛️ Igapó</span></label>
+        </div>
+      </div>
+      <div class="field"><label>Nome da aniversariante</label><input type="text" value="${q.aniversariante||''}" oninput="leadQualiSet(${l.id}, 'aniversariante', this.value)"></div>
+      <div class="field"><label>Idade da aniversariante</label><input type="number" min="0" value="${q.idade||''}" oninput="leadQualiSet(${l.id}, 'idade', this.value)"></div>
+      <div class="field"><label>Tema da festa</label><input type="text" value="${q.tema||''}" oninput="leadQualiSet(${l.id}, 'tema', this.value)"></div>
+      <div class="field"><label>Data pretendida</label><input type="date" value="${q.data||''}" oninput="leadQualiSet(${l.id}, 'data', this.value)" onclick="try{ this.showPicker && this.showPicker(); }catch(e){}"></div>
+      ${opts.visita ? `<div class="field"><label>Data e horário da visita</label><input type="datetime-local" value="${l.visitaData||''}" oninput="leadVisitaSet(${l.id}, this.value)" onclick="try{ this.showPicker && this.showPicker(); }catch(e){}"></div>` : ''}
+      <div class="field"><label>Observações</label><input type="text" value="${q.obs||''}" oninput="leadQualiSet(${l.id}, 'obs', this.value)"></div>
+    </div>
+  </div>`;
+}
+/* ---- painel "Negócio" completo — Proposta enviada em diante, já perto do fechamento do contrato ---- */
+function painelNegocioCompletaHTML(l){
+  const q = l.quali;
+  return `<div class="lead-panel">
+    <div class="lead-panel-head"><span>Negócio</span></div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Unidade desejada</label>
+        <div class="unit-pick">
+          <label><input type="radio" name="leadUnidade${l.id}" ${q.unidade==='vila'?'checked':''} onchange="leadQualiSet(${l.id}, 'unidade', 'vila')"><span>🏠 Vila Romana</span></label>
+          <label><input type="radio" name="leadUnidade${l.id}" ${q.unidade==='igapo'?'checked':''} onchange="leadQualiSet(${l.id}, 'unidade', 'igapo')"><span>🏛️ Igapó</span></label>
+        </div>
+      </div>
+      <div class="field"><label>Nome da aniversariante</label><input type="text" value="${q.aniversariante||''}" oninput="leadQualiSet(${l.id}, 'aniversariante', this.value)"></div>
+      <div class="field"><label>Idade da aniversariante</label><input type="number" min="0" value="${q.idade||''}" oninput="leadQualiSet(${l.id}, 'idade', this.value)"></div>
+      <div class="field"><label>Tema da festa</label><input type="text" value="${q.tema||''}" oninput="leadQualiSet(${l.id}, 'tema', this.value)"></div>
+      <div class="field"><label>Convidados</label><input type="number" min="0" value="${q.conv||''}" oninput="leadQualiSet(${l.id}, 'conv', Number(this.value))"></div>
+      <div class="field"><label>Data pretendida</label><input type="date" value="${q.data||''}" oninput="leadQualiSet(${l.id}, 'data', this.value)" onclick="try{ this.showPicker && this.showPicker(); }catch(e){}"></div>
+      <div class="field"><label>Valor estimado (R$)</label><input type="text" inputmode="numeric" value="${moneyFieldDisplay(q.valorTotal)}" oninput="onLeadMoneyInput(this, ${l.id}, 'valorTotal')"></div>
+      <div class="field"><label>Forma de pagamento</label>
+        <select onchange="leadQualiSet(${l.id}, 'formaPagamento', this.value)">
+          <option value="pix" ${q.formaPagamento==='pix'?'selected':''}>PIX</option>
+          <option value="cartao_credito" ${q.formaPagamento==='cartao_credito'?'selected':''}>Cartão de crédito</option>
+          <option value="dinheiro" ${q.formaPagamento==='dinheiro'?'selected':''}>Dinheiro</option>
+        </select>
+      </div>
+      <div class="field"><label>Endereço do cliente</label><input type="text" autocomplete="off" value="${q.enderecoCliente||''}" oninput="leadQualiSet(${l.id}, 'enderecoCliente', this.value)"></div>
+      <div class="field"><label>CPF</label><input type="text" inputmode="numeric" autocomplete="off" value="${q.cpf||''}" oninput="onLeadCpfInput(this, ${l.id})"></div>
+      <div class="field"><label>Observações</label><input type="text" value="${q.obs||''}" oninput="leadQualiSet(${l.id}, 'obs', this.value)"></div>
+    </div>
+  </div>`;
+}
+/* ---- etapas do funil no topo do card, clicáveis pra mudar de etapa sem fechar o card ---- */
+function stageTabsHTML(l){
+  return `<div class="lead-stage-tabs" onmousemove="onStageTabsMouseMove(event, this)" onmouseleave="onStageTabsMouseLeave()">
+    ${FUNIL_STAGES.map(st=>`<button type="button" class="lead-stage-tab tier-${st.tier}${st.id===l.etapa?' active':''}" onclick="moverLead(${l.id}, '${st.id}')">${st.label}</button>`).join('')}
+  </div>`;
+}
+/* rolagem automática das etapas ao aproximar o mouse das bordas (sem barra de rolagem visível) */
+let _stageScrollEl = null;
+let _stageScrollSpeed = 0;
+let _stageScrollRAF = null;
+function _stageScrollStep(){
+  if(_stageScrollEl && _stageScrollSpeed !== 0){
+    _stageScrollEl.scrollLeft += _stageScrollSpeed;
+    _stageScrollRAF = requestAnimationFrame(_stageScrollStep);
+  } else {
+    _stageScrollRAF = null;
+  }
+}
+function onStageTabsMouseMove(ev, el){
+  const rect = el.getBoundingClientRect();
+  if(el.scrollWidth <= el.clientWidth){ _stageScrollSpeed = 0; return; }
+  const x = ev.clientX - rect.left;
+  const edge = 56;
+  if(x < edge){
+    _stageScrollSpeed = -(1 - Math.max(x,0)/edge) * 9 - 1;
+  } else if(x > rect.width - edge){
+    _stageScrollSpeed = (1 - Math.max(rect.width - x, 0)/edge) * 9 + 1;
+  } else {
+    _stageScrollSpeed = 0;
+  }
+  _stageScrollEl = el;
+  if(_stageScrollSpeed !== 0 && !_stageScrollRAF){
+    _stageScrollRAF = requestAnimationFrame(_stageScrollStep);
+  }
+}
+function onStageTabsMouseLeave(){
+  _stageScrollSpeed = 0;
+  _stageScrollEl = null;
+}
+
+/* ---- conversão lead → contrato ---- */
+function iniciarConversaoContrato(id){
+  const l = leadById(id); if(!l) return;
+  const q = l.quali;
+  if(!q.data || !q.cliente || !(parseFloat(q.valorTotal)>0)){
+    abrirLead(id);
+    alert('Antes de gerar o contrato, preencha ao menos a data da festa, o nome do contratante e o valor estimado (isso fica no formulário da etapa de Negociação).');
+    return;
+  }
+  pendingLeadConversionId = id;
+  editingId = null;
+  form = {
+    unidade:q.unidade, igapoPacote:'tradicional', conv:q.conv||50, data:q.data, horaIni:q.horaIni||'14:00', horaFim:q.horaFim||'18:00',
+    cliente:q.cliente, cpf:'', tel:q.tel||'', enderecoCliente:q.enderecoCliente||'',
+    aniversariante:q.aniversariante||'', idade:(q.idade===''||q.idade==null)?'':q.idade, tema:q.tema||'',
+    valorTotal:q.valorTotal||'', entrada:'', formaPagamento:q.formaPagamento||'pix', obs:q.obs||'', pagamentosExtras:[],
+  };
+  closeModal();
+  goTo('novo');
+  renderNovo();
+}
+async function finalizarConversaoLead(leadId, contractId){
+  const l = leadById(leadId); if(!l) return;
+  l.etapa = 'contrato_enviado';
+  l.contractId = contractId;
+  if(MODO_DEMONSTRACAO){
+    salvarLeadsLocal();
+    return;
+  }
+  try{
+    const { error } = await sb.from('leads').update({ etapa:'contrato_enviado', contract_id:contractId }).eq('id', leadId);
+    if(error) throw error;
+  }catch(e){ console.error('Erro ao vincular lead ao contrato:', e); }
+}
+
+/* ---- modal de detalhe do lead (conteúdo varia por etapa) ---- */
+function infoBasicaLeadHTML(l){
+  return `<div class="lead-info-row">
+    <span>📞 ${l.telefone||'—'}</span>
+    <span class="canal-chip">${CANAL_LEAD_LABELS[l.canalOrigem]||l.canalOrigem||'—'}</span>
+    <span>📅 Entrou em ${formatarDataEntrada(l.criadoEm)} · ${diasDesdeLead(l.criadoEm)}</span>
+  </div>`;
+}
+function botoesRodape(l){
+  const id = l.id;
+  const podeVoltar = l.etapa!=='novo';
+  return `<div style="display:flex; justify-content:space-between; align-items:center; padding:0 18px 18px;">
+    <span>${podeVoltar ? `<button class="link-btn" onclick="voltarEtapa(${id})">← Voltar etapa anterior</button>` : ''}</span>
+    ${l.etapa!=='perdido' ? `<button class="link-btn" style="color:var(--danger);" onclick="iniciarMarcarPerdido(${id})">Marcar como perdido</button>` : ''}
+  </div>`;
+}
+function statusMensagemHTML(l){
+  const id = l.id;
+  if(['novo','tentativa1','tentativa2','tentativa3'].includes(l.etapa)){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">${l.observacoes || 'Ainda sem resposta do lead.'}</p>`;
+  }
+  if(l.etapa==='retirada'){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">Mensagem de retirada enviada. Se não responder, marque como perdido.</p>`;
+  }
+  if(l.etapa==='contrato_enviado'){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">📄 Contrato gerado${l.contractId ? ` (nº ${l.contractId})` : ''} e enviado para o cliente assinar.</p>`;
+  }
+  if(l.etapa==='contrato'){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">✓ Contrato assinado${l.contractId ? ` (nº ${l.contractId})` : ''}.</p>`;
+  }
+  if(l.etapa==='festa_fechada'){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">🎉 Festa fechada${l.contractId ? ` — contrato nº ${l.contractId}` : ''}. O evento está confirmado! Veja os detalhes no módulo de contratos.</p>`;
+  }
+  if(l.etapa==='perdido'){
+    return `<p style="margin:10px 18px 0; color:var(--ink);">Perdido — motivo: <b>${l.motivoPerda||'—'}</b></p>`;
+  }
+  return '';
+}
+function negocioPanelParaEtapa(l){
+  if(l.etapa==='qualificacao') return painelNegocioSimplesHTML(l);
+  if(l.etapa==='visita') return painelNegocioSimplesHTML(l, {visita:true});
+  if(['proposta','negociacao','contrato_enviado','contrato','festa_fechada'].includes(l.etapa)) return painelNegocioCompletaHTML(l);
+  return painelNegocioSimplesHTML(l);
+}
+function acoesEtapaHTML(l){
+  const id = l.id;
+  if(['novo','tentativa1','tentativa2','tentativa3'].includes(l.etapa)){
+    const proximaTentativa = { novo:'tentativa1', tentativa1:'tentativa2', tentativa2:'tentativa3', tentativa3:'retirada' }[l.etapa];
+    const labelBotaoTentativa = l.etapa==='tentativa3' ? 'Enviar mensagem de retirada' : 'Registrar tentativa de contato';
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, '${proximaTentativa}')">${labelBotaoTentativa}</button>
+      <button class="btn ghost" style="margin-top:0;" onclick="moverLead(${id}, 'qualificacao')">✓ Cliente respondeu</button>`;
+  }
+  if(l.etapa==='retirada'){
+    return `<button class="btn ghost" style="margin-top:0;" onclick="moverLead(${id}, 'qualificacao')">✓ Cliente respondeu</button>`;
+  }
+  if(l.etapa==='qualificacao'){
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, 'visita')">Avançar para Visita agendada</button>`;
+  }
+  if(l.etapa==='visita'){
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, 'proposta')">Avançar para Proposta enviada</button>`;
+  }
+  if(l.etapa==='proposta'){
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, 'negociacao')">Avançar para Negociação</button>`;
+  }
+  if(l.etapa==='negociacao'){
+    return `<button class="btn" style="margin-top:0;" onclick="iniciarConversaoContrato(${id})">✓ Fechado — gerar contrato</button>`;
+  }
+  if(l.etapa==='contrato_enviado'){
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, 'contrato')">✓ Cliente assinou o contrato</button>`;
+  }
+  if(l.etapa==='contrato'){
+    return `<button class="btn" style="margin-top:0;" onclick="moverLead(${id}, 'festa_fechada')">🎉 Marcar festa como fechada</button>`;
+  }
+  return '';
+}
+function renderLeadModalBody(l){
+  const acoes = acoesEtapaHTML(l);
+  return `<div class="lead-detail-top">
+      <div class="lead-card-no">Card nº ${String(l.id).padStart(4,'0')}</div>
+      ${infoBasicaLeadHTML(l)}
+      ${stageTabsHTML(l)}
+    </div>
+    ${statusMensagemHTML(l)}
+    <div class="lead-detail-grid">
+      ${tarefasSectionHTML(l)}
+      ${painelClienteHTML(l)}
+      ${negocioPanelParaEtapa(l)}
+    </div>
+    ${acoes ? `<div class="lead-detail-actions">${acoes}</div>` : ''}
+    ${botoesRodape(l)}`;
+}
+function abrirLead(id){
+  const l = leadById(id); if(!l) return;
+  document.getElementById('modalTitle').textContent = (l.quali && l.quali.cliente) ? l.quali.cliente : l.nome;
+  document.getElementById('modalBody').innerHTML = renderLeadModalBody(l);
+  setModalWide(true);
+  document.getElementById('modalBack').classList.add('open');
+}
+
 /* ============ nav / boot ============ */
 function goTo(view){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
@@ -1947,9 +2870,19 @@ document.getElementById('nav').addEventListener('click', e=>{
   const btn = e.target.closest('.nav-btn');
   if(!btn) return;
   if(btn.dataset.view==='novo'){ startNewContract(); return; }
+  if(btn.dataset.view==='funil'){ renderFunil(); }
   goTo(btn.dataset.view);
 });
 document.getElementById('modalBack').addEventListener('click', e=>{ if(e.target.id==='modalBack') closeModal(); });
+
+/* checa tarefas atrasadas periodicamente (atualiza os cards e o aviso no topo do Funil) */
+setInterval(()=>{
+  const viewFunil = document.getElementById('view-funil');
+  if(viewFunil && viewFunil.classList.contains('active')){
+    renderFunilBoard();
+    atualizarBannerTarefasAtrasadas();
+  }
+}, 30000);
 
 /* ============ tela de abertura (portal) ============ */
 let portalOpened = false;
@@ -2003,6 +2936,20 @@ function mostrarLogin(){
       aviso.textContent = 'Abrir o sistema (gestaokatiafestas.vercel.app)';
       formEl.appendChild(aviso);
     }
+    let avisoDemo = document.getElementById('loginDemoAviso');
+    if(!avisoDemo && formEl){
+      avisoDemo = document.createElement('button');
+      avisoDemo.id = 'loginDemoAviso';
+      avisoDemo.type = 'button';
+      avisoDemo.className = 'link-btn';
+      avisoDemo.style.display = 'block';
+      avisoDemo.style.width = '100%';
+      avisoDemo.style.textAlign = 'center';
+      avisoDemo.style.marginTop = '14px';
+      avisoDemo.textContent = 'Testar o Funil aqui mesmo (modo demonstração, sem login)';
+      avisoDemo.onclick = entrarModoDemonstracao;
+      formEl.appendChild(avisoDemo);
+    }
   } else {
     if(subEl) subEl.textContent = 'Acesse com o seu e-mail e senha cadastrados.';
     if(emailField) emailField.style.display = '';
@@ -2010,8 +2957,28 @@ function mostrarLogin(){
     if(btnEntrar) btnEntrar.style.display = '';
     const aviso = document.getElementById('loginIframeAviso');
     if(aviso) aviso.remove();
+    const avisoDemo = document.getElementById('loginDemoAviso');
+    if(avisoDemo) avisoDemo.remove();
   }
   setTimeout(()=> document.getElementById('loginEmail')?.focus(), 50);
+}
+
+/* ============ modo de demonstração (dentro do Claude, sem Supabase) — só pra testar telas novas como o Funil ============ */
+let MODO_DEMONSTRACAO = false;
+function entrarModoDemonstracao(){
+  MODO_DEMONSTRACAO = true;
+  currentUser = { email:'demonstracao@local', nome:'Modo demonstração' };
+  contracts = [];
+  esconderLogin();
+  atualizarUsuarioTopbar();
+  renderDashboard(); renderAgenda(); renderClientes();
+  renderFunil();
+  goTo('funil');
+  const aviso = document.createElement('div');
+  aviso.className = 'alert';
+  aviso.style.cssText = 'margin:0 0 16px; background:var(--notice-bg); color:var(--notice-ink);';
+  aviso.textContent = '⚠️ Modo demonstração: os contratos, a agenda e os clientes abaixo não são reais (não conectado ao banco de dados). Só o Funil funciona de verdade aqui, com os leads salvos neste navegador. Para gerar um contrato de verdade, use o site: gestaokatiafestas.vercel.app';
+  document.getElementById('view-funil').insertAdjacentElement('afterbegin', aviso);
 }
 
 function esconderLogin(){
@@ -2061,17 +3028,20 @@ async function tentarLogin(ev){
   document.getElementById('loginForm').reset();
   atualizarUsuarioTopbar();
   renderDashboard(); renderAgenda(); renderClientes();
+  renderFunil();
+  goTo('funil');
   if(btnEntrar){ btnEntrar.disabled = false; btnEntrar.textContent = origLabel; }
   return false;
 }
 
 async function sair(){
-  await sb.auth.signOut();
+  if(!MODO_DEMONSTRACAO){ try{ await sb.auth.signOut(); }catch(e){} }
+  MODO_DEMONSTRACAO = false;
   currentUser = null;
   contracts = [];
   atualizarUsuarioTopbar();
-  goTo('dashboard');
-  renderDashboard(); renderAgenda(); renderClientes();
+  goTo('funil');
+  renderDashboard(); renderAgenda(); renderClientes(); renderFunil();
   mostrarLogin();
 }
 
@@ -2092,10 +3062,10 @@ async function restaurarSessao(){
     await carregarDados();
     esconderLogin();
     atualizarUsuarioTopbar();
-    renderDashboard(); renderAgenda(); renderClientes();
-    let viewSalva = 'dashboard';
-    try{ viewSalva = sessionStorage.getItem('katiafestas_currentView') || 'dashboard'; }catch(e){}
-    if(['dashboard','novo','agenda','clientes'].includes(viewSalva)){
+    renderDashboard(); renderAgenda(); renderClientes(); renderFunil();
+    let viewSalva = 'funil';
+    try{ viewSalva = sessionStorage.getItem('katiafestas_currentView') || 'funil'; }catch(e){}
+    if(['funil','dashboard','novo','agenda','clientes'].includes(viewSalva)){
       if(viewSalva==='novo'){ editingId=null; form=blankForm(); renderNovo(); }
       goTo(viewSalva);
     }
@@ -2121,4 +3091,4 @@ renderClientes();
 /* portal de boas-vindas desativado: a primeira tela agora é direto o login */
 portalOpened = true;
 restaurarSessao();
-</script></body></html>
+</script>
