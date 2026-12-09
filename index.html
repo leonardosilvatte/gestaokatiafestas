@@ -70,7 +70,7 @@
   .theme-toggle:hover{ border-color:var(--accent); transform:scale(1.05); }
 
   *{box-sizing:border-box;}
-  body{ background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif; font-size:15px; line-height:1.5; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif; font-size:15px; line-height:1.5; }
   h1,h2,h3,.display{ font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-weight:800; letter-spacing:-.01em; text-wrap:balance; color:var(--ink); }
   .num{ font-variant-numeric:tabular-nums; }
   a{ color:var(--ink); text-decoration:underline; }
@@ -350,6 +350,7 @@
   @media (prefers-reduced-motion: reduce){ .metas-levitate, .metas-glint{ animation:none !important; } }
   @media (max-width:1100px){ #metasCanvas{ height:260px; } }
 
+  .dash-side-col{ display:flex; flex-direction:column; gap:16px; min-height:0; }
   .week-panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); max-height:420px; display:flex; flex-direction:column; }
   .week-panel .panel-head h2{ font-size:14.5px; }
   .week-list{ overflow-y:auto; }
@@ -361,11 +362,54 @@
 
   @media (max-width:1100px){
     .dash-grid{ grid-template-columns:1fr 1fr; }
-    .week-panel{ grid-column:1 / -1; max-height:none; }
+    .dash-side-col{ grid-column:1 / -1; }
+    .week-panel{ max-height:none; }
   }
   @media (max-width:720px){
     .dash-grid{ grid-template-columns:1fr; }
     .dash-kpis{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* ============ dashboard: painel fixo sem rolagem (desktop ≥1101px) ============ */
+  @media (min-width:1101px){
+    html, body{ height:100%; }
+    .shell{ height:100dvh; overflow:hidden; }
+    .shell-main{ height:100dvh; min-height:0; overflow:hidden; }
+    main{ min-height:0; overflow-y:auto; overflow-x:hidden; padding-bottom:clamp(16px,2.2vh,28px); }
+    #view-dashboard.view.active{ display:flex; flex-direction:column; height:100%; min-height:0; }
+    #view-dashboard .page-head{ flex:none; margin-bottom:clamp(10px,1.8vh,22px); }
+    #view-dashboard .dash-grid{
+      flex:1; min-height:0; margin-bottom:0;
+      grid-template-columns:minmax(220px,260px) minmax(380px,1fr) minmax(280px,320px);
+      align-items:stretch;
+    }
+    #view-dashboard .dash-kpis{ grid-template-rows:repeat(3,1fr); min-height:0; }
+    #view-dashboard .kpi-mini{ display:flex; flex-direction:column; justify-content:center; min-height:0; overflow:hidden; padding:clamp(10px,1.8vh,14px) 14px; }
+    #view-dashboard .kpi-mini .kpi-ic{ margin-bottom:clamp(4px,1vh,8px); }
+    #view-dashboard .kpi-mini .kpi-val{ font-size:clamp(17px,2.6vh,21px); }
+    #view-dashboard .kpi-mini .kpi-lbl{ font-size:clamp(10px,1.3vh,11px); }
+    #view-dashboard .metas-mensais{ height:100%; min-height:0; justify-content:center; }
+    #view-dashboard #metasCanvas{ flex:1; min-height:0; height:auto; margin-top:clamp(10px,2vh,26px); }
+    #view-dashboard .dash-side-col{ height:100%; }
+    #view-dashboard .week-panel{ flex:1 1 0; min-height:0; max-height:none; }
+    #view-dashboard .next-panel{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+    #view-dashboard .next-panel .panel-body{ flex:1; min-height:0; overflow-y:auto; }
+    /* compact stacked row layout: the original .row-item is a wide single-line
+       table row designed for the full page width; inside this narrow side
+       column it must reflow into a small card instead of wrapping messily */
+    #view-dashboard .next-panel .row-item{
+      display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px;
+      padding:11px 4px;
+    }
+    #view-dashboard .next-panel .row-item .who{ order:1; flex:1 1 100%; font-weight:700; font-size:13px; }
+    #view-dashboard .next-panel .row-item .tag{ order:2; }
+    #view-dashboard .next-panel .row-item .when{ order:3; margin-left:auto; font-size:11px; color:var(--ink-faint); font-weight:700; }
+    #view-dashboard .next-panel .row-item .meta{
+      order:4; flex:1 1 100%; font-size:11.5px;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    #view-dashboard .next-panel .row-item .val{ order:5; font-size:12.5px; font-weight:700; }
+    #view-dashboard .next-panel .row-item .row-actions{ order:6; margin-left:auto; }
   }
 
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -1167,14 +1211,16 @@ function renderDashboard(){
     <div class="dash-grid">
       <div class="dash-kpis">${kpis}</div>
       ${metasMensaisHTML(contratosFechadosMes)}
-      <div class="panel week-panel">
-        <div class="panel-head"><h2>Festas da semana</h2></div>
-        <div class="week-list">${weekRows}</div>
+      <div class="dash-side-col">
+        <div class="panel week-panel">
+          <div class="panel-head"><h2>Festas da semana</h2></div>
+          <div class="week-list">${weekRows}</div>
+        </div>
+        <div class="panel next-panel">
+          <div class="panel-head"><h2>Próximas festas</h2><button class="nav-btn" style="background:var(--surface-2)" onclick="startNewContract()">+ Novo contrato</button></div>
+          <div class="panel-body"><div class="row-list">${rows}</div></div>
+        </div>
       </div>
-    </div>
-    <div class="panel">
-      <div class="panel-head"><h2>Próximas festas</h2><button class="nav-btn" style="background:var(--surface-2)" onclick="startNewContract()">+ Novo contrato</button></div>
-      <div class="panel-body"><div class="row-list">${rows}</div></div>
     </div>`;
 }
 
