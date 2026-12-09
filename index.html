@@ -339,9 +339,6 @@
   .metas-sub{ font-size:8px; letter-spacing:.18em; color:var(--ink-faint); text-transform:uppercase; }
   .metas-top-right{ text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
   .metas-percent{ font-size:18px; font-weight:300; color:var(--ink-soft); }
-  .metas-sim-btn{ font-family:inherit; font-size:10px; letter-spacing:.03em; background:transparent; border:1px solid var(--border-strong); color:var(--ink-faint); padding:4px 10px; border-radius:100px; cursor:pointer; transition:border-color .12s ease, color .12s ease; }
-  .metas-sim-btn:hover{ border-color:var(--accent); color:var(--ink); }
-  .metas-sim-exit{ border-style:dashed; opacity:.75; }
   #metasCanvas{ display:block; width:100%; height:290px; margin-top:26px; overflow:visible; flex:1; }
   .metas-bottom{ text-align:center; position:relative; padding:0 10px 2px; }
   .metas-rank{ font-size:clamp(20px,4.6vw,30px); font-weight:300; letter-spacing:.22em; margin:4px 0 8px; color:var(--metas-glow, var(--ink)); text-shadow:0 0 30px var(--metas-glow, transparent); }
@@ -1035,18 +1032,6 @@ function rowActions(id){ return `<div class="row-actions">
 /* Identidade visual = referência aprovada. Não redesenhar: geometria, gradientes, posições e
    animações abaixo são fiéis ao arquivo de referência oficial (apenas adaptados para template
    de string e cores de texto reativas ao tema do dashboard). */
-let baloesTesteOverride = null;
-const BALOES_TESTE_SEQ = [0,4,5,9,10,14,15,19,20,25];
-function testarProximaMetaBaloes(){
-  const idx = BALOES_TESTE_SEQ.indexOf(baloesTesteOverride);
-  baloesTesteOverride = BALOES_TESTE_SEQ[(idx+1) % BALOES_TESTE_SEQ.length];
-  renderDashboard();
-}
-function pararTesteBaloes(){
-  baloesTesteOverride = null;
-  renderDashboard();
-}
-
 const METAS_SHELL = "M0 -65 C-38 -65 -59 -34 -57 2 C-55 29 -28 49 -7 62 Q0 68 7 62 C28 49 55 29 57 2 C59 -34 38 -65 0 -65Z";
 const METAS_METAL_CORES = [
   ['#d3e5ec','#7a9aa9','#344c60','#101c29'],
@@ -1113,7 +1098,6 @@ function metasMensaisHTML(count){
   const rank = METAS_NIVEL_NOME[t];
   const status = n>=20 ? '🎉 Meta máxima do mês atingida!' : `${(t+1)*5-n} contratos para o próximo nível`;
   const glow = METAS_NIVEL_COR[t];
-  const simBtn = `<button type="button" class="metas-sim-btn" onclick="testarProximaMetaBaloes()">simular níveis</button>${baloesTesteOverride!=null ? `<button type="button" class="metas-sim-btn metas-sim-exit" onclick="pararTesteBaloes()">sair</button>` : ''}`;
   return `<div class="metas-mensais" style="--metas-glow:${glow};">
     <div class="metas-top">
       <div>
@@ -1123,7 +1107,6 @@ function metasMensaisHTML(count){
       </div>
       <div class="metas-top-right">
         <div class="metas-percent num">${pct}%</div>
-        <div style="display:flex; gap:6px;">${simBtn}</div>
       </div>
     </div>
     <svg id="metasCanvas" viewBox="0 0 520 350" role="img" aria-label="Conquistas mensais">${metasCanvasSVG(n)}</svg>
@@ -1148,7 +1131,7 @@ function renderDashboard(){
   const clientesMap = {};
   contracts.forEach(c=>{ clientesMap[c.cpf+'|'+c.cliente] = true; });
   const totalClientes = Object.keys(clientesMap).length;
-  const contratosFechadosMes = baloesTesteOverride!=null ? baloesTesteOverride : contracts.filter(c=> (c.criadoEm||'').slice(0,7)===monthKey).length;
+  const contratosFechadosMes = contracts.filter(c=> (c.criadoEm||'').slice(0,7)===monthKey).length;
 
   const kpis = [
     {ic:'🎉', val:festasMesVila, lbl:'Festas este mês — Vila Romana'},
