@@ -922,7 +922,6 @@ async function carregarDados(){
   const { data, error } = await sb.from('contracts').select('*, payments(*)').order('data', { ascending:true });
   if(error){ console.error('Erro ao carregar dados do Supabase:', error); alert('Não foi possível carregar os dados do banco. Verifique sua conexão e tente novamente.'); return; }
   contracts = (data||[]).map(mapContractFromDB);
-  await carregarLeadsSupabase();
 }
 
 /* ============ pricing (só para sugestão — valor final é sempre digitado à mão) ============ */
