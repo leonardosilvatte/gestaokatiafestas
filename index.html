@@ -162,28 +162,52 @@
   /* ============ novo contrato: cards lado a lado + barra de ações compacta ============ */
   main.main-wide{ max-width:none; margin:0; }
   .novo-scroll{ min-height:0; }
-  /* Layout em colunas CSS (column-count), não grid: cada card ocupa só a
-     altura que seu próprio conteúdo precisa e o algoritmo de balanceamento
-     distribui os cards entre as colunas minimizando sobras de espaço vazio —
-     uma grade comum deixaria buracos grandes sob os cards mais curtos
-     quando um dos cards (financeiro) é bem mais alto que os outros. */
+  /* Grid de verdade (não masonry): os cards em cada linha se esticam
+     (align-items:stretch) para ocupar a mesma altura — o card mais curto da
+     linha (contratante / complementar) cresce para acompanhar o parceiro
+     mais alto (festa / financeiro), ganhando presença visual em vez de
+     sobrar espaço vazio abaixo dele. */
   .novo-cards-grid{
-    column-gap:16px; column-count:1; orphans:1; widows:1;
+    display:grid; gap:18px;
+    grid-template-columns:1fr;
   }
-  .novo-cards-grid .novo-card{
-    break-inside:avoid; -webkit-column-break-inside:avoid;
-    margin-bottom:16px; display:inline-block; width:100%; vertical-align:top;
-  }
-  .novo-card-payments{ margin-top:0; }
+  .novo-card{ display:flex; flex-direction:column; }
   .novo-field-grid-1col{ grid-template-columns:1fr; }
   .novo-financeiro-grid{ grid-template-columns:1fr 1fr; }
   .novo-financeiro-grid .span-all{ grid-column:1 / -1; }
+  /* No modo edição, o histórico de pagamentos entra dentro do próprio card
+     financeiro (em vez de ser uma 3ª linha separada), mantendo os dois
+     modos com a mesma grade 2x2 de cards. */
+  .novo-payments-inline{ border-top:1px dashed var(--border); margin-top:4px; padding-top:10px; }
+  .novo-payments-inline .row-list{ max-height:min(22vh,160px); overflow-y:auto; }
+  /* Resumo compacto em uma única linha (em vez de 3 linhas empilhadas) —
+     economiza bastante altura no modo edição, onde esse resumo entra junto
+     com os demais campos financeiros no mesmo card. */
+  .novo-payments-summary{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:4px 0 2px; }
+  .novo-payments-summary .price-line{ display:inline-flex; width:auto; justify-content:flex-start; gap:6px; padding:0; border:none; }
+  .novo-payments-addrow{ padding-top:10px; }
+  /* Todo card recebe flex:1 no field-grid com conteúdo centralizado: quando a
+     linha do grid cresce (grid-auto-rows abaixo) para preencher a altura
+     disponível da tela, os campos se distribuem com mais respiro em vez de
+     deixar uma sobra em branco no fim do card — tanto no card "âncora" da
+     linha (festa / financeiro) quanto no que antes ficava pequeno
+     (contratante / complementar). */
+  .novo-card .field-grid{ flex:1; align-content:center; }
+  .novo-card-complementar .field-grid{ display:flex; }
+  .novo-card-complementar .field{ flex:1; }
+  .novo-card-complementar textarea{ flex:1; height:100%; }
+  .novo-card-payments .row-list{ max-height:min(30vh,220px); overflow-y:auto; }
+  /* "Outros pagamentos" é opcional e usado só para contratos antigos — fica
+     recolhido por padrão (abre sozinho se já houver itens) para não ocupar
+     espaço do card à toa quando ninguém precisa dele. */
+  .novo-details summary{ font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer; list-style:none; }
+  .novo-details summary::-webkit-details-marker{ display:none; }
+  .novo-details summary::before{ content:"▸ "; font-size:10px; }
+  .novo-details[open] summary::before{ content:"▾ "; }
+  .novo-payments-recap{ font-weight:600; color:var(--ink-faint); }
   @media (min-width:1101px){
-    .novo-cards-grid{ column-count:2; }
+    .novo-cards-grid{ grid-template-columns:1.18fr 1fr; align-items:stretch; }
     .novo-card-financeiro .novo-financeiro-grid{ grid-template-columns:repeat(3,1fr); }
-  }
-  @media (min-width:1300px){
-    .novo-cards-grid{ column-count:3; }
   }
   .novo-action-bar{
     display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
@@ -472,16 +496,59 @@
     #view-novo.view.active{ display:flex; flex-direction:column; height:100%; min-height:0; }
     #view-novo .page-head{ flex:none; margin-bottom:clamp(4px,1vh,18px); }
     #view-novo .novo-scroll{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; }
-    #view-novo .novo-cards-grid{ column-gap:12px; }
-    #view-novo .novo-card{ margin-bottom:8px; }
-    #view-novo .field-grid{ padding:9px clamp(12px,1.6vw,18px); gap:clamp(4px,.9vh,14px) 14px; }
-    #view-novo .panel-head{ padding:clamp(5px,1vh,16px) clamp(14px,1.6vw,18px); }
+    #view-novo .novo-cards-grid{ gap:9px; }
+    #view-novo .field-grid{ padding:7px clamp(12px,1.6vw,18px); gap:clamp(4px,.9vh,14px) 14px; }
+    #view-novo .panel-head{ padding:clamp(3px,.9vh,16px) clamp(14px,1.6vw,18px); }
     #view-novo .field{ gap:2px; }
     #view-novo .field label{ font-size:11px; }
     #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:5px 10px; font-size:13px; }
     #view-novo .field textarea{ min-height:40px; }
     #view-novo .suggestion-box{ padding:6px 9px; font-size:11.5px; margin-top:0; }
     #view-novo .unit-pick label{ padding:6px; }
+    /* Histórico de pagamentos (modo edição), agora embutido no card
+       financeiro — mais compacto aqui para caber ao lado dos outros campos. */
+    #view-novo .novo-payments-inline{ padding-top:3px; margin-top:0; border-top:none; }
+    #view-novo .novo-payments-summary{ gap:3px 12px; padding:1px 0; }
+    #view-novo .novo-payments-summary .price-line{ font-size:12px; }
+    #view-novo .novo-payments-inline .row-list{ max-height:50px; }
+    #view-novo .novo-payments-inline .row-item{ padding:4px 2px; gap:8px; font-size:12px; }
+    #view-novo .novo-payments-addrow{ padding-top:6px; }
+    #view-novo .novo-details[open] summary{ margin-bottom:4px; display:block; }
+  }
+
+  /* Telas maiores sobram altura além do mínimo necessário pelos campos — em
+     vez de deixar essa área vazia embaixo dos cards, os campos ganham mais
+     respiro (padding/gap/fonte maiores) nesses breakpoints, então os cards
+     ficam com presença de painel premium igual em 1920/2560 e continuam
+     compactos (sem rolagem) em 1366/1440. */
+  @media (min-width:1700px){
+    /* Em telas bem largas sobra altura além do que os campos precisam — em
+       vez de deixar essa sobra como área morta abaixo dos cards, as duas
+       linhas da grade (festa/contratante e financeiro/complementar) crescem
+       para preencher a altura disponível, cada uma proporcional ao seu
+       próprio conteúdo mínimo (minmax(min-content,1fr) — não força as duas
+       linhas a ficarem do mesmo tamanho, só distribui a sobra entre elas). */
+    #view-novo .novo-cards-grid{ height:100%; grid-template-rows:repeat(2, minmax(min-content,1fr)); }
+    #view-novo .novo-cards-grid{ gap:22px; }
+    #view-novo .field-grid{ padding:16px 22px; gap:14px 18px; }
+    #view-novo .panel-head{ padding:18px 22px; }
+    #view-novo .field{ gap:5px; }
+    #view-novo .field label{ font-size:13px; }
+    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:11px 14px; font-size:14.5px; }
+    #view-novo .field textarea{ min-height:70px; }
+    #view-novo .suggestion-box{ padding:10px 13px; font-size:13px; }
+    #view-novo .unit-pick label{ padding:11px; font-size:14px; }
+  }
+  @media (min-width:2200px){
+    #view-novo .novo-cards-grid{ gap:28px; }
+    #view-novo .field-grid{ padding:22px 28px; gap:18px 22px; }
+    #view-novo .panel-head{ padding:22px 28px; }
+    #view-novo .field{ gap:7px; }
+    #view-novo .field label{ font-size:14.5px; }
+    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:14px 17px; font-size:16px; }
+    #view-novo .field textarea{ min-height:100px; }
+    #view-novo .suggestion-box{ padding:13px 16px; font-size:14.5px; }
+    #view-novo .unit-pick label{ padding:14px; font-size:15.5px; }
   }
 
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -1462,13 +1529,6 @@ function renderNovo(){
           </div>
         </div>
 
-        <div class="panel novo-card novo-card-complementar">
-          <div class="panel-head"><h2>Informações complementares</h2></div>
-          <div class="field-grid">
-            <div class="field span2"><label>Informações sobre a decoração</label><textarea oninput="formSet('obs', this.value, false)">${form.obs}</textarea></div>
-          </div>
-        </div>
-
         <div class="panel novo-card novo-card-financeiro">
           <div class="panel-head"><h2>Informações financeiras e condições de pagamento</h2></div>
           <div class="field-grid novo-financeiro-grid">
@@ -1491,32 +1551,41 @@ function renderNovo(){
             </div>
             ` : `<div class="field"></div><div class="field"></div>`}
             <div class="field span-all"><div class="suggestion-box" id="priceSuggestion"></div></div>
+            ${isEdit ? `<div class="field span-all">${renderPaymentsPanel(contracts.find(c=>c.id===editingId))}</div>` : ''}
             ${!isEdit ? `
             <div class="field span-all" id="previewEntrada" style="font-size:12px; color:var(--ink-soft); margin-top:-6px;"></div>
             <div class="field span-all novo-outros-pag">
-              <label>Outros pagamentos já recebidos (opcional)</label>
-              <div style="font-size:12px; color:var(--ink-soft); margin:-2px 0 8px;">Use isso para cadastrar contratos antigos que já tiveram mais de um pagamento (ex: entrada + uma parcela já paga).</div>
-              ${form.pagamentosExtras.length ? `<div class="row-list" style="margin-bottom:10px;">
-                ${form.pagamentosExtras.map((p,i)=>`
-                  <div class="row-item">
-                    <div class="when num">${fmtData(p.data)}</div>
-                    <div class="meta">${p.nota||'Pagamento'}</div>
-                    <div class="val num">${fmtMoeda(p.valor)}</div>
-                    <button class="icon-btn danger" title="Remover" onclick="removePagamentoNovo(${i})">✕</button>
-                  </div>`).join('')}
-              </div>` : ''}
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input id="novoPayDate" type="date" value="${todayISO()}" style="flex:1; min-width:130px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
-                <input id="novoPayValue" type="text" inputmode="numeric" placeholder="R$ 0,00" oninput="onMoneyInputStandalone(this)" style="flex:1; min-width:110px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
-                <input id="novoPayNota" type="text" placeholder="Observação (opcional)" style="flex:1; min-width:140px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
-                <button class="btn ghost" style="width:auto; margin:0;" onclick="addPagamentoNovo()">+ Adicionar pagamento</button>
-              </div>
+              <details class="novo-details" ${form.pagamentosExtras.length ? 'open' : ''}>
+                <summary>Outros pagamentos já recebidos (opcional)</summary>
+                <div style="font-size:11.5px; color:var(--ink-soft); margin:5px 0 8px;">Use isso para cadastrar contratos antigos que já tiveram mais de um pagamento (ex: entrada + uma parcela já paga).</div>
+                ${form.pagamentosExtras.length ? `<div class="row-list" style="margin-bottom:10px;">
+                  ${form.pagamentosExtras.map((p,i)=>`
+                    <div class="row-item">
+                      <div class="when num">${fmtData(p.data)}</div>
+                      <div class="meta">${p.nota||'Pagamento'}</div>
+                      <div class="val num">${fmtMoeda(p.valor)}</div>
+                      <button class="icon-btn danger" title="Remover" onclick="removePagamentoNovo(${i})">✕</button>
+                    </div>`).join('')}
+                </div>` : ''}
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input id="novoPayDate" type="date" value="${todayISO()}" style="flex:1; min-width:130px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
+                  <input id="novoPayValue" type="text" inputmode="numeric" placeholder="R$ 0,00" oninput="onMoneyInputStandalone(this)" style="flex:1; min-width:110px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
+                  <input id="novoPayNota" type="text" placeholder="Observação (opcional)" style="flex:1; min-width:140px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
+                  <button class="btn ghost" style="width:auto; margin:0;" onclick="addPagamentoNovo()">+ Adicionar pagamento</button>
+                </div>
+              </details>
             </div>
             ` : ''}
           </div>
         </div>
 
-        ${isEdit ? renderPaymentsPanel(contracts.find(c=>c.id===editingId)) : ''}
+        <div class="panel novo-card novo-card-complementar">
+          <div class="panel-head"><h2>Informações complementares</h2></div>
+          <div class="field-grid">
+            <div class="field span2"><label>Informações sobre a decoração</label><textarea oninput="formSet('obs', this.value, false)">${form.obs}</textarea></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -1538,27 +1607,29 @@ function renderPaymentsPanel(c){
   const paid = totalPago(c);
   const saldo = saldoDevedor(c);
   return `
-    <div class="panel novo-card novo-card-payments" id="paymentsPanel">
-      <div class="panel-head"><h2>Pagamentos</h2></div>
-      <div style="padding:12px 18px 4px;">
-        <div class="price-line"><span>Valor da festa</span><span class="num">${fmtMoeda(c.valorTotal)}</span></div>
-        <div class="price-line"><span>Pago até agora</span><span class="num">${fmtMoeda(paid)}</span></div>
-        <div class="price-line" style="font-weight:800; align-items:center;"><span>Saldo devedor</span><span class="num money-pill ${saldo>0?'due':'paid'}">${saldo>0 ? fmtMoeda(saldo) : 'Quitado'}</span></div>
-      </div>
-      <div class="row-list">
-        ${c.pagamentos.length ? c.pagamentos.map((p,i)=>`
-          <div class="row-item">
-            <div class="when num">${fmtData(p.data)}</div>
-            <div class="meta">${p.nota||'Pagamento'}</div>
-            <div class="val num">${fmtMoeda(p.valor)}</div>
-            <button class="icon-btn danger" title="Remover" onclick="removePagamento(${c.id},${i})">✕</button>
-          </div>`).join('') : `<div class="empty">Nenhum pagamento registrado ainda.</div>`}
-      </div>
-      <div style="display:flex; gap:8px; padding:14px 18px; border-top:1px solid var(--border); flex-wrap:wrap;">
-        <input id="payDate" type="date" value="${todayISO()}" style="flex:1; min-width:130px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
-        <input id="payValue" type="text" inputmode="numeric" placeholder="R$ 0,00" oninput="onMoneyInputStandalone(this)" style="flex:1; min-width:110px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
-        <button class="btn ghost" style="width:auto; margin:0;" onclick="addPagamento(${c.id})">+ Adicionar pagamento${c.pagamentos.length===0 ? ' (entrada)' : ''}</button>
-      </div>
+    <div class="novo-payments-inline" id="paymentsPanel">
+      <details class="novo-details">
+        <summary>Pagamentos <span class="novo-payments-recap">— pago ${fmtMoeda(paid)} · ${saldo>0 ? `saldo ${fmtMoeda(saldo)}` : 'quitado'} · ${c.pagamentos.length} registro${c.pagamentos.length===1?'':'s'}</span></summary>
+        <div class="novo-payments-summary">
+          <div class="price-line"><span>Valor da festa</span><span class="num">${fmtMoeda(c.valorTotal)}</span></div>
+          <div class="price-line"><span>Pago até agora</span><span class="num">${fmtMoeda(paid)}</span></div>
+          <div class="price-line" style="font-weight:800; align-items:center;"><span>Saldo devedor</span><span class="num money-pill ${saldo>0?'due':'paid'}">${saldo>0 ? fmtMoeda(saldo) : 'Quitado'}</span></div>
+        </div>
+        <div class="row-list">
+          ${c.pagamentos.length ? c.pagamentos.map((p,i)=>`
+            <div class="row-item">
+              <div class="when num">${fmtData(p.data)}</div>
+              <div class="meta">${p.nota||'Pagamento'}</div>
+              <div class="val num">${fmtMoeda(p.valor)}</div>
+              <button class="icon-btn danger" title="Remover" onclick="removePagamento(${c.id},${i})">✕</button>
+            </div>`).join('') : `<div class="empty">Nenhum pagamento registrado ainda.</div>`}
+        </div>
+        <div class="novo-payments-addrow" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="payDate" type="date" value="${todayISO()}" style="flex:1; min-width:130px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
+          <input id="payValue" type="text" inputmode="numeric" placeholder="R$ 0,00" oninput="onMoneyInputStandalone(this)" style="flex:1; min-width:110px; font-family:inherit; font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:var(--ink);">
+          <button class="btn ghost" style="width:auto; margin:0;" onclick="addPagamento(${c.id})">+ Adicionar pagamento${c.pagamentos.length===0 ? ' (entrada)' : ''}</button>
+        </div>
+      </details>
     </div>`;
 }
 
@@ -1583,7 +1654,9 @@ async function addPagamento(id){
   const { data, error } = await sb.from('payments').insert({ contract_id:id, data:dEl.value, valor, nota }).select().single();
   if(error){ console.error('Erro ao adicionar pagamento:', error); alert('Não foi possível registrar o pagamento. Verifique sua conexão e tente novamente.'); return; }
   c.pagamentos.push({ id:data.id, data:data.data, valor:Number(data.valor)||0, nota:data.nota||'' });
+  const wasOpen = document.querySelector('#paymentsPanel details')?.open;
   document.getElementById('paymentsPanel').outerHTML = renderPaymentsPanel(c);
+  if(wasOpen) document.querySelector('#paymentsPanel details').open = true;
   renderDashboard();
 }
 async function removePagamento(id, idx){
@@ -1596,7 +1669,9 @@ async function removePagamento(id, idx){
     if(error){ console.error('Erro ao remover pagamento:', error); alert('Não foi possível remover o pagamento. Verifique sua conexão e tente novamente.'); return; }
   }
   c.pagamentos.splice(idx,1);
+  const wasOpen = document.querySelector('#paymentsPanel details')?.open;
   document.getElementById('paymentsPanel').outerHTML = renderPaymentsPanel(c);
+  if(wasOpen) document.querySelector('#paymentsPanel details').open = true;
   renderDashboard();
 }
 
