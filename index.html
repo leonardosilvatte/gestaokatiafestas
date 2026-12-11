@@ -492,63 +492,39 @@
     #view-agenda .agenda-month-panel{ flex:1 1 32%; min-height:0; display:flex; flex-direction:column; }
     #view-agenda .agenda-month-panel .panel-body{ flex:1; min-height:0; overflow-y:auto; }
 
-    /* ============ novo contrato: painel fixo sem rolagem (desktop ≥1101px) ============ */
+    /* ============ novo contrato: painel fixo sem rolagem (desktop ≥1101px) ============
+       Em vez de supor uma altura de tela fixa por faixa de largura (o que
+       quebra em janelas "largas mas baixas" — navegador não maximizado,
+       barra de favoritos, zoom ≠ 100%, notebook com pouca altura útil),
+       todo o espaçamento/fonte dos cards usa calc(valor * var(--novo-fit))
+       e a função JS fitNovo() mede o encaixe real na tela do usuário e
+       ajusta --novo-fit (entre 0.7 e 1.4) até caber sem rolagem — crescendo
+       em telas com sobra de espaço, encolhendo quando o espaço é apertado. */
     #view-novo.view.active{ display:flex; flex-direction:column; height:100%; min-height:0; }
-    #view-novo .page-head{ flex:none; margin-bottom:clamp(4px,1vh,18px); }
+    #view-novo{ --novo-fit: 1; }
+    #view-novo .page-head{ flex:none; margin-bottom:calc(10px * var(--novo-fit)); }
     #view-novo .novo-scroll{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; }
-    #view-novo .novo-cards-grid{ gap:9px; }
-    #view-novo .field-grid{ padding:7px clamp(12px,1.6vw,18px); gap:clamp(4px,.9vh,14px) 14px; }
-    #view-novo .panel-head{ padding:clamp(3px,.9vh,16px) clamp(14px,1.6vw,18px); }
-    #view-novo .field{ gap:2px; }
-    #view-novo .field label{ font-size:11px; }
-    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:5px 10px; font-size:13px; }
-    #view-novo .field textarea{ min-height:40px; }
-    #view-novo .suggestion-box{ padding:6px 9px; font-size:11.5px; margin-top:0; }
-    #view-novo .unit-pick label{ padding:6px; }
-    /* Histórico de pagamentos (modo edição), agora embutido no card
-       financeiro — mais compacto aqui para caber ao lado dos outros campos. */
-    #view-novo .novo-payments-inline{ padding-top:3px; margin-top:0; border-top:none; }
-    #view-novo .novo-payments-summary{ gap:3px 12px; padding:1px 0; }
-    #view-novo .novo-payments-summary .price-line{ font-size:12px; }
-    #view-novo .novo-payments-inline .row-list{ max-height:50px; }
-    #view-novo .novo-payments-inline .row-item{ padding:4px 2px; gap:8px; font-size:12px; }
-    #view-novo .novo-payments-addrow{ padding-top:6px; }
+    /* As duas linhas da grade (festa/contratante e financeiro/complementar)
+       crescem para preencher a altura disponível, cada uma proporcional ao
+       seu próprio conteúdo mínimo — minmax(min-content,1fr) não força as
+       duas linhas a ficarem do mesmo tamanho, só distribui a sobra. */
+    #view-novo .novo-cards-grid{ height:100%; grid-template-rows:repeat(2, minmax(min-content,1fr)); gap:calc(9px * var(--novo-fit)); }
+    #view-novo .field-grid{ padding:calc(7px * var(--novo-fit)) clamp(12px,1.6vw,18px); gap:calc(5px * var(--novo-fit)) 14px; }
+    #view-novo .panel-head{ padding:calc(8px * var(--novo-fit)) clamp(14px,1.6vw,18px); }
+    #view-novo .field{ gap:calc(2px * var(--novo-fit)); }
+    #view-novo .field label{ font-size:calc(11px * var(--novo-fit)); }
+    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:calc(5px * var(--novo-fit)) calc(10px * var(--novo-fit)); font-size:calc(13px * var(--novo-fit)); }
+    #view-novo .field textarea{ min-height:calc(40px * var(--novo-fit)); }
+    #view-novo .suggestion-box{ padding:calc(6px * var(--novo-fit)) calc(9px * var(--novo-fit)); font-size:calc(11.5px * var(--novo-fit)); margin-top:0; }
+    #view-novo .unit-pick label{ padding:calc(6px * var(--novo-fit)); font-size:calc(13px * var(--novo-fit)); }
+    /* Histórico de pagamentos (modo edição), embutido no card financeiro. */
+    #view-novo .novo-payments-inline{ padding-top:calc(3px * var(--novo-fit)); margin-top:0; border-top:none; }
+    #view-novo .novo-payments-summary{ gap:calc(3px * var(--novo-fit)) 12px; padding:calc(1px * var(--novo-fit)) 0; }
+    #view-novo .novo-payments-summary .price-line{ font-size:calc(12px * var(--novo-fit)); }
+    #view-novo .novo-payments-inline .row-list{ max-height:calc(50px * var(--novo-fit)); }
+    #view-novo .novo-payments-inline .row-item{ padding:calc(4px * var(--novo-fit)) 2px; gap:8px; font-size:calc(12px * var(--novo-fit)); }
+    #view-novo .novo-payments-addrow{ padding-top:calc(6px * var(--novo-fit)); }
     #view-novo .novo-details[open] summary{ margin-bottom:4px; display:block; }
-  }
-
-  /* Telas maiores sobram altura além do mínimo necessário pelos campos — em
-     vez de deixar essa área vazia embaixo dos cards, os campos ganham mais
-     respiro (padding/gap/fonte maiores) nesses breakpoints, então os cards
-     ficam com presença de painel premium igual em 1920/2560 e continuam
-     compactos (sem rolagem) em 1366/1440. */
-  @media (min-width:1700px){
-    /* Em telas bem largas sobra altura além do que os campos precisam — em
-       vez de deixar essa sobra como área morta abaixo dos cards, as duas
-       linhas da grade (festa/contratante e financeiro/complementar) crescem
-       para preencher a altura disponível, cada uma proporcional ao seu
-       próprio conteúdo mínimo (minmax(min-content,1fr) — não força as duas
-       linhas a ficarem do mesmo tamanho, só distribui a sobra entre elas). */
-    #view-novo .novo-cards-grid{ height:100%; grid-template-rows:repeat(2, minmax(min-content,1fr)); }
-    #view-novo .novo-cards-grid{ gap:22px; }
-    #view-novo .field-grid{ padding:16px 22px; gap:14px 18px; }
-    #view-novo .panel-head{ padding:18px 22px; }
-    #view-novo .field{ gap:5px; }
-    #view-novo .field label{ font-size:13px; }
-    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:11px 14px; font-size:14.5px; }
-    #view-novo .field textarea{ min-height:70px; }
-    #view-novo .suggestion-box{ padding:10px 13px; font-size:13px; }
-    #view-novo .unit-pick label{ padding:11px; font-size:14px; }
-  }
-  @media (min-width:2200px){
-    #view-novo .novo-cards-grid{ gap:28px; }
-    #view-novo .field-grid{ padding:22px 28px; gap:18px 22px; }
-    #view-novo .panel-head{ padding:22px 28px; }
-    #view-novo .field{ gap:7px; }
-    #view-novo .field label{ font-size:14.5px; }
-    #view-novo .field input, #view-novo .field select, #view-novo .field textarea{ padding:14px 17px; font-size:16px; }
-    #view-novo .field textarea{ min-height:100px; }
-    #view-novo .suggestion-box{ padding:13px 16px; font-size:14.5px; }
-    #view-novo .unit-pick label{ padding:14px; font-size:15.5px; }
   }
 
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -1368,8 +1344,9 @@ function blankForm(){ return { unidade:'vila', igapoPacote:'tradicional', conv:5
   cliente:'', cpf:'', tel:'', enderecoCliente:'', aniversariante:'', idade:'', tema:'', valorTotal:'', entrada:'', formaPagamento:'pix', obs:'', pagamentosExtras:[] }; }
 let form = blankForm();
 let editingId = null;
+let lastSavedContractId = null; // id do contrato recém-salvo nesta tela "Novo contrato" — habilita o botão de baixar PDF só depois de salvar, nunca antes.
 
-function startNewContract(){ editingId=null; form=blankForm(); goTo('novo'); renderNovo(); }
+function startNewContract(){ editingId=null; form=blankForm(); lastSavedContractId=null; goTo('novo'); renderNovo(); }
 
 function editContract(id){
   const c = contracts.find(x=>x.id===id);
@@ -1454,7 +1431,44 @@ function updateNovoDerived(){
   }
 
   if(btn) btn.disabled = !(form.data && form.cliente.trim() && total>0 && !conflictNow && !semFds);
+  fitNovo();
 }
+
+// Ajusta "--novo-fit" (escala aplicada a paddings/gaps/fontes dos cards do
+// Novo Contrato via calc(valor * var(--novo-fit)) no CSS) medindo o encaixe
+// real na tela do usuário, em vez de supor uma altura fixa por breakpoint.
+// Isso resolve o problema de telas "largas mas baixas" (navegador sem
+// maximizar, barra de favoritos, zoom diferente de 100%, notebook com
+// pouca altura útil etc.) onde um valor fixo calibrado só pra algumas
+// resoluções de teste pode não caber e voltar a mostrar rolagem.
+function fitNovo(){
+  const root = document.getElementById('view-novo');
+  const scroll = root && root.querySelector('.novo-scroll');
+  if(!root || !scroll || !root.classList.contains('active')) return;
+  if(window.innerWidth < 1101){ root.style.removeProperty('--novo-fit'); return; }
+
+  const FIT_MAX = 1.4, FIT_MIN = 0.7;
+  const fits = (v)=>{ root.style.setProperty('--novo-fit', v); return scroll.scrollHeight <= scroll.clientHeight + 0.5; };
+
+  let fit;
+  if(fits(FIT_MAX)) fit = FIT_MAX;
+  else if(!fits(FIT_MIN)) fit = FIT_MIN; // nem no mínimo coube — aceita o mínimo (sobra uma rolagem residual como último recurso, em vez de espremer o conteúdo a ponto de ficar ilegível)
+  else{
+    let lo = FIT_MIN, hi = FIT_MAX;
+    for(let i=0;i<8;i++){
+      const mid = (lo+hi)/2;
+      if(fits(mid)) lo = mid; else hi = mid;
+    }
+    fit = lo;
+  }
+  root.style.setProperty('--novo-fit', fit);
+}
+
+let _fitNovoResizeTimer = null;
+window.addEventListener('resize', function(){
+  clearTimeout(_fitNovoResizeTimer);
+  _fitNovoResizeTimer = setTimeout(fitNovo, 120);
+});
 
 function useSuggestion(v){
   form.valorTotal = v;
@@ -1593,8 +1607,9 @@ function renderNovo(){
       <div class="novo-action-status" id="novoAlerts"></div>
       <div class="novo-action-buttons">
         <button class="btn" id="btnSalvar" onclick="saveContract()">${isEdit ? 'Salvar alterações' : 'Salvar contrato'}</button>
-        <button class="btn ghost" onclick="${isEdit ? `verContratoExistente(${editingId})` : 'verContratoDraft()'}">Ver texto do contrato</button>
-        ${isEdit ? `<button class="btn ghost" onclick="gerarPDF(${editingId}, this)">📄 Baixar PDF do contrato</button>` : ''}
+        ${isEdit
+          ? `<button class="btn ghost" onclick="gerarPDF(${editingId}, this)">📄 Baixar PDF do contrato</button>`
+          : `<button class="btn ghost" id="btnBaixarPdfNovo" ${lastSavedContractId==null ? 'disabled title="Salve o contrato primeiro para poder baixar o PDF."' : ''} onclick="gerarPDF(${lastSavedContractId}, this)">📄 Baixar contrato em PDF</button>`}
         ${isEdit ? assinaturaButtonNovoHTML(contracts.find(c=>c.id===editingId)) : ''}
         ${isEdit ? `<button class="btn danger" onclick="askDeleteContract(${editingId})">Excluir contrato</button>` : ''}
       </div>
@@ -1727,6 +1742,7 @@ async function saveContract(){
     if(pendingLeadConversionId!=null){ await finalizarConversaoLead(pendingLeadConversionId, novo.id); pendingLeadConversionId = null; }
     const nomeSalvo = form.cliente;
     form = blankForm();
+    lastSavedContractId = novo.id;
     renderDashboard(); renderAgenda(); renderClientes();
     renderNovo();
     const googleOkNovo = await syncGoogleAgenda(novo.id, 'upsert');
