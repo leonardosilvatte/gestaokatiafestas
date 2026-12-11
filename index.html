@@ -410,6 +410,26 @@
     }
     #view-dashboard .next-panel .row-item .val{ order:5; font-size:12.5px; font-weight:700; }
     #view-dashboard .next-panel .row-item .row-actions{ order:6; margin-left:auto; }
+
+    /* ============ agenda: painel fixo sem rolagem (desktop ≥1101px) ============ */
+    #view-agenda.view.active{ display:flex; flex-direction:column; height:100%; min-height:0; }
+    #view-agenda .page-head{ flex:none; margin-bottom:clamp(10px,1.6vh,22px); }
+    #view-agenda .agenda-cal-panel{
+      flex:1 1 68%; min-height:0; margin-bottom:clamp(10px,1.6vh,18px);
+      display:flex; flex-direction:column;
+    }
+    #view-agenda .agenda-head{ flex:none; padding:clamp(10px,1.6vh,16px) 18px; }
+    #view-agenda .cal{
+      flex:1; min-height:0; display:grid;
+      gap:clamp(4px,.7vh,6px); padding:clamp(8px,1.2vh,12px);
+    }
+    #view-agenda .cal .dow{ padding-bottom:2px; font-size:10px; }
+    #view-agenda .day{ aspect-ratio:auto; min-height:0; padding:clamp(3px,.7vh,6px); gap:2px; }
+    #view-agenda .day .d-num{ font-size:clamp(9px,1.3vh,11px); }
+    #view-agenda .day .dots{ gap:1px; }
+    #view-agenda .day .dot{ font-size:clamp(7px,1vh,8.5px); padding:1px 3px; }
+    #view-agenda .agenda-month-panel{ flex:1 1 32%; min-height:0; display:flex; flex-direction:column; }
+    #view-agenda .agenda-month-panel .panel-body{ flex:1; min-height:0; overflow-y:auto; }
   }
 
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
@@ -2221,9 +2241,14 @@ function renderAgenda(){
       ${rowActions(c.id)}
     </div>`).join('') : `<div class="empty">Nenhuma festa neste mês.</div>`;
 
+  // Número de linhas de semana do mês (4, 5 ou 6) — usado para que cada linha
+  // do calendário ocupe uma fração proporcional (1fr) da altura disponível,
+  // em vez de uma altura fixa por célula (que é o que causava a rolagem).
+  const numRows = Math.ceil((startDow + daysInMonth) / 7);
+
   document.getElementById('view-agenda').innerHTML = `
     <div class="page-head"><div><h1>Agenda</h1><p>Datas reservadas por unidade — mesma data pode ser usada por unidades diferentes, nunca pela mesma.</p></div></div>
-    <div class="panel" style="margin-bottom:18px;">
+    <div class="panel agenda-cal-panel">
       <div class="agenda-head">
         <div class="month-nav"><button onclick="shiftMonth(-1)">‹</button><button class="m-label" onclick="abrirSeletorMes()" title="Clique para escolher o mês">${meses[m]} ${y}</button><button onclick="shiftMonth(1)">›</button></div>
         <div class="filter-pick">
@@ -2232,9 +2257,9 @@ function renderAgenda(){
           <button class="${agendaFilter==='igapo'?'on':''}" onclick="setAgendaFilter('igapo')">Igapó</button>
         </div>
       </div>
-      <div class="cal">${dows.map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
+      <div class="cal" style="grid-template-rows:auto repeat(${numRows},1fr);">${dows.map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>
     </div>
-    <div class="panel"><div class="panel-head"><h2>Festas do mês</h2></div><div class="panel-body"><div class="row-list">${rows}</div></div></div>`;
+    <div class="panel agenda-month-panel"><div class="panel-head"><h2>Festas do mês</h2></div><div class="panel-body"><div class="row-list">${rows}</div></div></div>`;
 }
 function shiftMonth(delta){ currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth()+delta, 1); renderAgenda(); }
 function setAgendaFilter(f){ agendaFilter=f; renderAgenda(); }
@@ -2270,7 +2295,7 @@ function selecionarMesAgenda(year, monthIdx){
 /* ============ view: clientes ============ */
 let clientQuery = '';
 let clientFilter = 'all';
-function renderClientes(){
+function clientesListaFiltrada(){
   const map = {};
   contracts.forEach(c=>{
     const key = c.cpf+'|'+c.cliente;
@@ -2282,33 +2307,56 @@ function renderClientes(){
   });
   let list = Object.values(map);
   if(clientFilter!=='all') list = list.filter(c=>c.unidades.has(clientFilter));
-  if(clientQuery) list = list.filter(c=>(c.nome+c.cpf).toLowerCase().includes(clientQuery.toLowerCase()));
+  if(clientQuery){
+    const q = clientQuery.trim().toLowerCase();
+    list = list.filter(c=>{
+      const haystack = [c.nome, c.cpf, c.tel, fmtData(c.ultima), c.ultima].filter(Boolean).join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }
   list.sort((a,b)=>b.ultima.localeCompare(a.ultima));
-
-  const rows = list.length ? list.map(c=>`
+  return list;
+}
+function clientesRowsHTML(){
+  const list = clientesListaFiltrada();
+  return list.length ? list.map(c=>`
     <tr>
       <td><b>${c.nome}</b></td><td class="num">${c.cpf}</td><td>${c.tel}</td>
       <td>${[...c.unidades].map(u=>tagHtml(u)).join(' ')}</td>
       <td class="num">${fmtData(c.ultima)}</td><td class="num">${c.n}</td>
       <td class="num"><b>${fmtMoeda(c.total)}</b></td>
     </tr>`).join('') : `<tr><td colspan="7"><div class="empty">Nenhum cliente encontrado.</div></td></tr>`;
-
+}
+function renderClientes(){
   document.getElementById('view-clientes').innerHTML = `
     <div class="page-head"><div><h1>Clientes</h1><p>Um cliente por CPF, agregando todos os contratos que já fez.</p></div></div>
     <div class="panel">
       <div class="search-bar">
-        <input type="text" placeholder="Buscar por nome ou CPF..." value="${clientQuery}" oninput="setClientQuery(this.value)">
+        <input id="clienteSearchInput" type="text" placeholder="Buscar por nome, CPF, telefone ou data da última festa..." value="${clientQuery}" oninput="setClientQuery(this.value)">
         <div class="filter-pick">
-          <button class="${clientFilter==='all'?'on':''}" onclick="setClientFilter('all')">Todas</button>
-          <button class="${clientFilter==='vila'?'on':''}" onclick="setClientFilter('vila')">Vila Romana</button>
-          <button class="${clientFilter==='igapo'?'on':''}" onclick="setClientFilter('igapo')">Igapó</button>
+          <button data-filter="all" class="${clientFilter==='all'?'on':''}" onclick="setClientFilter('all')">Todas</button>
+          <button data-filter="vila" class="${clientFilter==='vila'?'on':''}" onclick="setClientFilter('vila')">Vila Romana</button>
+          <button data-filter="igapo" class="${clientFilter==='igapo'?'on':''}" onclick="setClientFilter('igapo')">Igapó</button>
         </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Unidade</th><th>Última festa</th><th>Festas</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Unidade</th><th>Última festa</th><th>Festas</th><th>Total</th></tr></thead><tbody id="clientesTbody">${clientesRowsHTML()}</tbody></table></div>
     </div>`;
 }
-function setClientQuery(v){ clientQuery=v; renderClientes(); }
-function setClientFilter(v){ clientFilter=v; renderClientes(); }
+// Atualiza só o corpo da tabela — nunca recria o <input>, senão o campo perde o
+// foco/cursor a cada tecla digitada (era a causa do bug de "para de escrever").
+function setClientQuery(v){
+  clientQuery = v;
+  const tbody = document.getElementById('clientesTbody');
+  if(tbody) tbody.innerHTML = clientesRowsHTML();
+}
+function setClientFilter(v){
+  clientFilter = v;
+  document.querySelectorAll('#view-clientes .filter-pick button').forEach(btn=>{
+    btn.classList.toggle('on', btn.dataset.filter===v);
+  });
+  const tbody = document.getElementById('clientesTbody');
+  if(tbody) tbody.innerHTML = clientesRowsHTML();
+}
 
 /* ============ FUNIL DE LEADS (protótipo — por enquanto só neste navegador, ainda não está no Supabase) ============ */
 const FUNIL_STAGES = [
